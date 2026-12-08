@@ -22,9 +22,11 @@ public class ReputationAccount {
         this.version = version;
     }
 
-    /** 新用户开户：声誉从 0 起算，初始积分全部为可用（尚未被任何悬赏冻结）。 */
+    /** 新用户开户：声誉从 0 起算，初始积分全部为可用（尚未被任何悬赏冻结）。学生开户积分为 0。 */
     public static ReputationAccount open(long userId, int initialPoints) {
-        requirePositive(initialPoints);
+        if (initialPoints < 0) {
+            throw new BusinessRuleException("REP-1001", "初始悬赏积分不能为负数");
+        }
         return new ReputationAccount(userId, 0, initialPoints, 0, 0L);
     }
 
