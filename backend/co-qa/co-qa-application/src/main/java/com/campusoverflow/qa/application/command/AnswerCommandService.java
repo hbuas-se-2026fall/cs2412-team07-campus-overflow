@@ -152,11 +152,11 @@ public class AnswerCommandService {
 
     private Question loadQuestion(long id) {
         return questions.findById(id)
-                .orElseThrow(() -> new NotFoundException("QA-001", "问题不存在，id=" + id));
+                .orElseThrow(() -> new NotFoundException("QA-4001", "问题不存在，id=" + id));
     }
 
     private Answer loadAnswer(long id) {
         return answers.findById(id)
-                .orElseThrow(() -> new NotFoundException("QA-002", "回答不存在，id=" + id));
+                .orElseThrow(() -> new NotFoundException("QA-4002", "回答不存在，id=" + id));
     }
 }
