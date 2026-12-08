@@ -50,7 +50,7 @@ public class AnswerCommandService {
     public long submit(Actor actor, long questionId, String body) {
         Instant now = clock.instant();
         Question question = loadQuestion(questionId);
-        MarkdownBody markdownBody = new MarkdownBody(body);
+        MarkdownBody markdownBody = MarkdownBody.ofAnswer(body);
         Answer answer = Answer.submit(question, actor.userId(), markdownBody, now);
         Answer saved = answers.save(answer);
         questions.adjustAnswerCount(questionId, 1);
@@ -75,7 +75,7 @@ public class AnswerCommandService {
         Answer answer = loadAnswer(answerId);
         Question question = loadQuestion(answer.questionId());
         boolean actorManagesCourse = identity.canManageCourse(actor.userId(), question.courseId());
-        MarkdownBody newBody = new MarkdownBody(body);
+        MarkdownBody newBody = MarkdownBody.ofAnswer(body);
         answer.edit(actor, actorManagesCourse, newBody, now);
         Answer saved = answers.save(answer);
         audit.record("answer.edit", actor.userId(), "Answer", String.valueOf(saved.id()), "编辑回答");

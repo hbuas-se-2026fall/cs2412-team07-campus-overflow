@@ -61,7 +61,7 @@ public class QuestionCommandService {
     public long post(Actor actor, PostQuestionCommand cmd) {
         Instant now = clock.instant();
         Title title = new Title(cmd.title());
-        MarkdownBody body = new MarkdownBody(cmd.body());
+        MarkdownBody body = MarkdownBody.ofQuestion(cmd.body());
         Tags tagsVal = Tags.of(cmd.tags());
         Question question = Question.post(actor.userId(), cmd.courseId(), title, body, tagsVal, now);
         Question saved = questions.save(question);
@@ -99,7 +99,7 @@ public class QuestionCommandService {
                 .collect(Collectors.toSet());
 
         Title newTitle = new Title(cmd.title());
-        MarkdownBody newBody = new MarkdownBody(cmd.body());
+        MarkdownBody newBody = MarkdownBody.ofQuestion(cmd.body());
         Tags newTagsVal = Tags.of(cmd.tags());
         question.edit(actor, identity.canManageCourse(actor.userId(), question.courseId()), newTitle, newBody, newTagsVal, now);
         Question saved = questions.save(question);
