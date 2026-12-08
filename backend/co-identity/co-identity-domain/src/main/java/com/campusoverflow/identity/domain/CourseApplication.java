@@ -53,6 +53,22 @@ public class CourseApplication {
     }
 
     /**
+     * 仓储重建（reconstitute）：仅由持久化适配器还原历史数据，不重复工厂业务校验。
+     * @param id 申请单id
+     * @param applicantUserId 申请人id
+     * @param courseId 课程id
+     * @param status 申请状态
+     * @param rejectReason 驳回理由
+     * @param applyTime 申请时间
+     * @param operateTime 审批操作时间
+     */
+    public static CourseApplication reconstitute(Long id, Long applicantUserId, Long courseId,
+                                                  CourseApplicationStatus status, String rejectReason,
+                                                  Instant applyTime, Instant operateTime) {
+        return new CourseApplication(id, applicantUserId, courseId, status, rejectReason, applyTime, operateTime);
+    }
+
+    /**
      * 领域方法：审批通过
      * @param now 时间，应用层传入
      */
