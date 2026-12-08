@@ -79,10 +79,6 @@ public class Answer {
         this.id = id;
     }
 
-    public void edit(Actor actor, boolean actorManagesCourse, MarkdownBody newBody) {
-        edit(actor, actorManagesCourse, newBody, Instant.now());
-    }
-
     public void edit(Actor actor, boolean actorManagesCourse, MarkdownBody newBody, Instant now) {
         ensureNotDeleted();
         // 不变式：仅作者本人 / 课程管理者有权编辑
@@ -121,10 +117,6 @@ public class Answer {
                 actor.userId(),
                 now
         ));
-    }
-
-    public void softDelete(Actor actor, boolean actorManagesCourse, boolean answerIsAccepted) {
-        softDelete(actor, actorManagesCourse, answerIsAccepted, Instant.now());
     }
 
     public void softDelete(Actor actor, boolean actorManagesCourse, boolean answerIsAccepted, Instant now) {
