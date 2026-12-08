@@ -22,9 +22,10 @@ public class ReputationAccount {
         this.version = version;
     }
 
+    /** 新用户开户：声誉从 0 起算，初始积分全部为可用（尚未被任何悬赏冻结）。 */
     public static ReputationAccount open(long userId, int initialPoints) {
-        // TODO(S3)：实现 ReputationAccount.open——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationAccount.open 尚未实现");
+        requirePositive(initialPoints);
+        return new ReputationAccount(userId, 0, initialPoints, 0, 0L);
     }
 
     public static ReputationAccount reconstitute(long userId, int reputation, int availablePoints, int frozenPoints,
@@ -32,37 +33,46 @@ public class ReputationAccount {
         return new ReputationAccount(userId, reputation, availablePoints, frozenPoints, version);
     }
 
-    /** 只允许通过账本流水改变声誉（由应用服务保证先写流水）。 */
+    /** 只允许通过账本流水改变声誉（由应用服务保证先写流水）。这里不做钳位，保证 FF-8 对账恒等。 */
     public void applyReputation(int delta) {
-        // TODO(S3)：实现 ReputationAccount.applyReputation——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationAccount.applyReputation 尚未实现");
+        this.reputation += delta;
     }
 
+    /** 发起悬赏：可用积分转入冻结。可用不足时不冻结任何积分，直接拒绝。 */
     public void freezePoints(int points) {
-        // TODO(S3)：实现 ReputationAccount.freezePoints——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationAccount.freezePoints 尚未实现");
+        requirePositive(points);
+        if (availablePoints < points) {
+            throw new BusinessRuleException("REP-1002", "可用悬赏积分不足：可用 " + availablePoints + "，需要 " + points);
+        }
+        this.availablePoints -= points;
+        this.frozenPoints += points;
     }
 
     /** 悬赏成功发放：冻结积分转出给获奖者（以声誉形式），发起人账户中消失。 */
     public void spendFrozen(int points) {
-        // TODO(S3)：实现 ReputationAccount.spendFrozen——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationAccount.spendFrozen 尚未实现");
+        requirePositive(points);
+        ensureFrozen(points);
+        this.frozenPoints -= points;
     }
 
     /** 悬赏到期：冻结积分退回可用。 */
     public void refundFrozen(int points) {
-        // TODO(S3)：实现 ReputationAccount.refundFrozen——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationAccount.refundFrozen 尚未实现");
+        requirePositive(points);
+        ensureFrozen(points);
+        this.frozenPoints -= points;
+        this.availablePoints += points;
     }
 
     private void ensureFrozen(int points) {
-        // TODO(S3)：实现 ReputationAccount.ensureFrozen——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationAccount.ensureFrozen 尚未实现");
+        if (frozenPoints < points) {
+            throw new BusinessRuleException("REP-1002", "冻结积分不足：冻结 " + frozenPoints + "，需要 " + points);
+        }
     }
 
     private static void requirePositive(int points) {
-        // TODO(S3)：实现 ReputationAccount.requirePositive——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationAccount.requirePositive 尚未实现");
+        if (points <= 0) {
+            throw new BusinessRuleException("REP-1001", "积分必须为正整数");
+        }
     }
 
     public long userId() { return userId; }
