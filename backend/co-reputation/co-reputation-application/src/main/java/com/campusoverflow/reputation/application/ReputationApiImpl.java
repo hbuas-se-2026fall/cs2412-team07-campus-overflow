@@ -20,15 +20,22 @@ public class ReputationApiImpl implements ReputationApi {
         this.accounts = accounts;
     }
 
+    /** 单个用户的声誉；账户尚未开户时按 0 返回，调用方不必处理空值。 */
     @Override
     public ReputationSummary summary(long userId) {
-        // TODO(S3)：实现 ReputationApiImpl.summary——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationApiImpl.summary 尚未实现");
+        return accounts.findByUserId(userId)
+                .map(a -> new ReputationSummary(userId, a.reputation()))
+                .orElseGet(() -> new ReputationSummary(userId, 0));
     }
 
+    /** 批量查询声誉，避免调用方 N+1；查不到的 ID 不出现在结果中。 */
     @Override
     public Map<Long, Integer> reputations(Collection<Long> userIds) {
-        // TODO(S3)：实现 ReputationApiImpl.reputations——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：ReputationApiImpl.reputations 尚未实现");
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        return accounts.findAllByUserId(userIds).stream()
+                .collect(Collectors.toMap(ReputationAccount::userId, ReputationAccount::reputation,
+                        (left, right) -> left));
     }
 }
