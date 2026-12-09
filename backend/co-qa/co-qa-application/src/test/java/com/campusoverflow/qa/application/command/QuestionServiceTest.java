@@ -45,7 +45,7 @@ class QuestionServiceTest {
     @Test
     void post_success() {
         List<String> inputTags = List.of("DDD", "Java");
-        //  修改body文本，长度满足 MarkdownBody.ofQuestion 10~2000字符校验
+        //  修改body文本，长度满足 MarkdownBody.ofQuestion 10~30000字符校验
         PostQuestionCommand cmd = new PostQuestionCommand(5001L, "Java DDD怎么学", "我想学习DDD领域驱动设计，想请教实际项目落地的实践方法", inputTags);
         when(clock.instant()).thenReturn(now);
 
