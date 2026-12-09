@@ -134,7 +134,7 @@ public class AnswerCommandService {
         Answer answer = loadAnswer(answerId);
         Question question = loadQuestion(answer.questionId());
         boolean actorManagesCourse = identity.canManageCourse(actor.userId(), question.courseId());
-        answer.endorse(actor, actorManagesCourse);
+        answer.endorse(actor, actorManagesCourse, now);
         Answer saved = answers.save(answer);
         audit.record("answer.endorse", actor.userId(), "Answer", String.valueOf(saved.id()), "教师认证回答");
 
