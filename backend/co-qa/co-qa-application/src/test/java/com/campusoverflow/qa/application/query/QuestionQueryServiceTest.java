@@ -5,6 +5,7 @@ import com.campusoverflow.identity.api.UserSummary;
 import com.campusoverflow.qa.application.port.ContentRenderer;
 import com.campusoverflow.qa.application.port.QaReadModel;
 import com.campusoverflow.qa.application.port.QuestionListCache;
+import com.campusoverflow.qa.application.port.ViewCounter;
 import com.campusoverflow.shared.domain.NotFoundException;
 import com.campusoverflow.shared.page.PageRequest;
 import com.campusoverflow.shared.page.PageResult;
@@ -43,6 +44,8 @@ class QuestionQueryServiceTest {
     private ContentRenderer renderer;
     @Mock
     private QuestionListCache cache;
+    @Mock
+    private ViewCounter viewCounter;
 
     @InjectMocks
     private QuestionQueryService service;
@@ -142,6 +145,53 @@ class QuestionQueryServiceTest {
         assertTrue(detail.permissions().canEdit());
         assertTrue(detail.permissions().canAccept());
         assertFalse(detail.permissions().canManage());
+    }
+
+    @Test
+    void detail_incrementsViewCounter() {
+        when(readModel.findQuestion(10L)).thenReturn(Optional.of(sampleRow()));
+        when(readModel.findAnswers(10L)).thenReturn(List.of());
+        when(readModel.findComments(10L)).thenReturn(List.of());
+        when(identity.findUsers(anyCollection())).thenReturn(Map.of(2L, sampleAuthor()));
+        when(renderer.toSafeHtml("正文")).thenReturn("<p>正文</p>");
+
+        service.detail(10L, null);
+
+        verify(viewCounter).increment(10L);
+    }
+
+    @Test
+    void detail_answersSortedAcceptedThenScoreThenTime() {
+        Instant later = now.plusSeconds(60);
+        // 乱序返回：A(5分,未采纳,早)、C(8分,未采纳,早)、B(2分,已采纳,晚)
+        AnswerRow a = new AnswerRow(1L, 2L, "回答A", 5, null, now, now);
+        AnswerRow b = new AnswerRow(2L, 2L, "回答B", 2, null, later, later);
+        AnswerRow c = new AnswerRow(3L, 2L, "回答C", 8, null, now, now);
+        QuestionRow rowWithAccepted = new QuestionRow(10L, 2L, 1L, "标题", "正文", List.of("Java"),
+                2L, 3, 2, 10, now, now);
+        when(readModel.findQuestion(10L)).thenReturn(Optional.of(rowWithAccepted));
+        when(readModel.findAnswers(10L)).thenReturn(List.of(a, c, b));
+        when(readModel.findComments(10L)).thenReturn(List.of());
+        when(identity.findUsers(anyCollection())).thenReturn(Map.of(2L, sampleAuthor()));
+        when(renderer.toSafeHtml(any())).thenReturn("<p>回答</p>");
+
+        QuestionDetailView detail = service.detail(10L, null);
+
+        // 已采纳优先（B）→ 得分降序（C 8 分 → A 5 分）
+        List<Long> orderedIds = detail.answers().stream().map(AnswerView::id).toList();
+        assertEquals(List.of(2L, 3L, 1L), orderedIds);
+    }
+
+    @Test
+    void popularTags_clampsLimitTo1_50() {
+        when(readModel.popularTags(1)).thenReturn(List.of(new TagView("Java", 5)));
+        when(readModel.popularTags(50)).thenReturn(List.of(new TagView("Java", 5)));
+
+        service.popularTags(0);
+        service.popularTags(999);
+
+        verify(readModel).popularTags(1);
+        verify(readModel).popularTags(50);
     }
 
     @Test
