@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class AnswerDomainTest {
 
     private final Instant now = Instant.now();
-    private final MarkdownBody originBody = MarkdownBody.ofAnswer("原始回答内容");
-    private final MarkdownBody newBody = MarkdownBody.ofAnswer("修改后的回答");
+    private final MarkdownBody originBody = MarkdownBody.ofAnswer("这是一段最初提交的原始回答内容，给出基础思路");
+    private final MarkdownBody newBody = MarkdownBody.ofAnswer("这是作者编辑后的修改回答内容，补充了实现细节");
 
     private final Actor authorActor = new Actor(1001L, "回答作者", Role.STUDENT);
     private final Actor otherStudentActor = new Actor(1002L, "其他学生", Role.STUDENT);
@@ -32,6 +32,12 @@ class AnswerDomainTest {
                 null,
                 0L
         );
+    }
+
+    // 空正文走 MarkdownBody 工厂应被长度校验拒绝
+    @Test
+    void emptyBodyRejectedByFactory() {
+        assertThrows(BusinessRuleException.class, () -> MarkdownBody.ofAnswer(""));
     }
 
     // edit：作者编辑成功
@@ -57,7 +63,7 @@ class AnswerDomainTest {
         Answer ans = buildNormalAnswer();
         ForbiddenException ex = assertThrows(ForbiddenException.class,
                 () -> ans.edit(otherStudentActor, false, newBody, now));
-        assertEquals("QA‑3004", ex.getMessage());
+        assertEquals("QA-3002", ex.code());
     }
 
     // edit：已经删除的回答不能编辑
@@ -67,7 +73,7 @@ class AnswerDomainTest {
         ans.softDelete(teacherManagerActor, true, false, now);
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> ans.edit(authorActor, false, newBody, now));
-        assertEquals("QA‑1021", ex.getMessage());
+        assertEquals("QA-1020", ex.code());
     }
 
     // endorse：课程教师认证回答成功
@@ -85,7 +91,7 @@ class AnswerDomainTest {
         ans.endorse(teacherManagerActor, true);
         ConflictException ex = assertThrows(ConflictException.class,
                 () -> ans.endorse(teacherManagerActor, true));
-        assertEquals("QA‑2003", ex.getMessage());
+        assertEquals("QA-2003", ex.code());
     }
 
     // endorse：普通学生不能认证回答
@@ -94,7 +100,7 @@ class AnswerDomainTest {
         Answer ans = buildNormalAnswer();
         ForbiddenException ex = assertThrows(ForbiddenException.class,
                 () -> ans.endorse(otherStudentActor, false));
-        assertEquals("QA‑3005", ex.getMessage());
+        assertEquals("QA-3004", ex.code());
     }
 
     // endorse：已删除回答不能认证
@@ -104,7 +110,7 @@ class AnswerDomainTest {
         ans.softDelete(teacherManagerActor, true, false, now);
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> ans.endorse(teacherManagerActor, true));
-        assertEquals("QA‑1021", ex.getMessage());
+        assertEquals("QA-1020", ex.code());
     }
 
     // softDelete：作者删除未被采纳的回答，成功
@@ -121,7 +127,7 @@ class AnswerDomainTest {
         Answer ans = buildNormalAnswer();
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> ans.softDelete(authorActor, false, true, now));
-        assertEquals("QA‑1015", ex.getMessage());
+        assertEquals("QA-1012", ex.code());
     }
 
     // softDelete：别的学生无权删除
@@ -130,7 +136,7 @@ class AnswerDomainTest {
         Answer ans = buildNormalAnswer();
         ForbiddenException ex = assertThrows(ForbiddenException.class,
                 () -> ans.softDelete(otherStudentActor, false, false, now));
-        assertEquals("QA‑3006", ex.getMessage());
+        assertEquals("QA-3003", ex.code());
     }
 
     // softDelete：课程管理员可以随便删（哪怕已采纳）
@@ -148,6 +154,6 @@ class AnswerDomainTest {
         ans.softDelete(teacherManagerActor, true, false, now);
         BusinessRuleException ex = assertThrows(BusinessRuleException.class,
                 () -> ans.softDelete(teacherManagerActor, true, false, now));
-        assertEquals("QA‑1021", ex.getMessage());
+        assertEquals("QA-1020", ex.code());
     }
 }
