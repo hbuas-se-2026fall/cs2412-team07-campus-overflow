@@ -34,6 +34,12 @@ class AnswerDomainTest {
         );
     }
 
+    // 空正文走 MarkdownBody 工厂应被长度校验拒绝
+    @Test
+    void emptyBodyRejectedByFactory() {
+        assertThrows(BusinessRuleException.class, () -> MarkdownBody.ofAnswer(""));
+    }
+
     // edit：作者编辑成功
     @Test
     void edit_byAuthor_success() {
