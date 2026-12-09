@@ -74,7 +74,7 @@ public class Answer {
 
     public void assignId(long id) {
         if (this.id != null) {
-            throw new ConflictException("Answer ID 已经赋值，不能重复 assignId", "QA-2004");
+            throw new IllegalStateException("ID 已分配");
         }
         this.id = id;
     }
