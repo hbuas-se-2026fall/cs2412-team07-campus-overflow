@@ -41,7 +41,7 @@ class AnswerTest {
         void cannotSubmitToDeletedQuestion() {
             Question q = persistedQuestion();
             q.softDelete(ASKER, false, NOW);
-            assertThatThrownBy(() -> Answer.submit(q, ANSWER_AUTHOR.userId(), MarkdownBody.ofAnswer("测试回答"), NOW))
+            assertThatThrownBy(() -> Answer.submit(q, ANSWER_AUTHOR.userId(), MarkdownBody.ofAnswer("这是一条用于提交场景测试的回答内容"), NOW))
                     .isInstanceOf(BusinessRuleException.class);
         }
 
@@ -60,15 +60,15 @@ class AnswerTest {
             Answer a = persistedAnswer(q);
 
             // 路人不能编辑
-            assertThatThrownBy(() -> a.edit(OTHER, false, MarkdownBody.ofAnswer("路人改回答"), NOW.plusSeconds(60)))
+            assertThatThrownBy(() -> a.edit(OTHER, false, MarkdownBody.ofAnswer("这是路人尝试提交的回答内容，应当无权修改"), NOW.plusSeconds(60)))
                     .isInstanceOf(ForbiddenException.class);
 
             // 作者自己可以编辑
-            a.edit(ANSWER_AUTHOR, false, MarkdownBody.ofAnswer("作者修改后的回答"), NOW.plusSeconds(60));
+            a.edit(ANSWER_AUTHOR, false, MarkdownBody.ofAnswer("作者修改后的回答：补充了更完整的实现说明"), NOW.plusSeconds(60));
             assertThat(a.body().value()).contains("作者修改后的回答");
 
             // 老师（manager）可以代编辑
-            a.edit(TEACHER, true, MarkdownBody.ofAnswer("老师修改后的回答"), NOW.plusSeconds(120));
+            a.edit(TEACHER, true, MarkdownBody.ofAnswer("老师修改后的回答：给出了规范的处理建议"), NOW.plusSeconds(120));
             assertThat(a.body().value()).contains("老师修改后的回答");
         }
 
@@ -79,7 +79,7 @@ class AnswerTest {
             // 第三个参数 answerIsAccepted=false
             a.softDelete(ANSWER_AUTHOR, false, false, NOW);
 
-            assertThatThrownBy(() -> a.edit(ANSWER_AUTHOR, false, MarkdownBody.ofAnswer("想编辑已删回答"), NOW.plusSeconds(60)))
+            assertThatThrownBy(() -> a.edit(ANSWER_AUTHOR, false, MarkdownBody.ofAnswer("这是想编辑已删除回答的一段测试内容"), NOW.plusSeconds(60)))
                     .isInstanceOf(BusinessRuleException.class);
         }
     }

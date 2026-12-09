@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class AnswerDomainTest {
 
     private final Instant now = Instant.now();
-    private final MarkdownBody originBody = MarkdownBody.ofAnswer("原始回答内容");
-    private final MarkdownBody newBody = MarkdownBody.ofAnswer("修改后的回答");
+    private final MarkdownBody originBody = MarkdownBody.ofAnswer("这是一段最初提交的原始回答内容，给出基础思路");
+    private final MarkdownBody newBody = MarkdownBody.ofAnswer("这是作者编辑后的修改回答内容，补充了实现细节");
 
     private final Actor authorActor = new Actor(1001L, "回答作者", Role.STUDENT);
     private final Actor otherStudentActor = new Actor(1002L, "其他学生", Role.STUDENT);
