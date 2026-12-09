@@ -2,13 +2,17 @@ package com.campusoverflow.qa.application.command;
 
 import com.campusoverflow.identity.api.CourseSummary;
 import com.campusoverflow.identity.api.IdentityApi;
+import com.campusoverflow.qa.api.event.ContentDeletedEvent;
+import com.campusoverflow.qa.api.event.QuestionEditedEvent;
 import com.campusoverflow.qa.api.event.QuestionPostedEvent;
 import com.campusoverflow.qa.application.port.ContentRenderer;
 import com.campusoverflow.qa.application.port.QuestionListCache;
+import com.campusoverflow.qa.domain.MarkdownBody;
 import com.campusoverflow.qa.domain.Question;
 import com.campusoverflow.qa.domain.QuestionRepository;
 import com.campusoverflow.qa.domain.TagRepository;
 import com.campusoverflow.qa.domain.Tags;
+import com.campusoverflow.qa.domain.Title;
 import com.campusoverflow.shared.audit.AuditTrail;
 import com.campusoverflow.shared.domain.NotFoundException;
 import com.campusoverflow.shared.event.IntegrationEventPublisher;
@@ -114,5 +118,73 @@ class QuestionCommandServiceTest {
 
         assertEquals(2002L, questionId);
         verify(identity, never()).findCourse(anyLong());
+    }
+
+    private Question persistedQuestion(long authorId, Long courseId, List<String> tags) {
+        Question q = Question.post(authorId, courseId,
+                new Title("红黑树插入后如何判断旋转方向？"),
+                MarkdownBody.ofQuestion("插入节点后出现连续红色节点，什么时候左旋、什么时候右旋？"),
+                Tags.of(tags), now);
+        q.assignId(2001L);
+        return q;
+    }
+
+    @Test
+    void edit_authorSuccess_publishesEventAndAdjustsTags() {
+        Question q = persistedQuestion(actor.userId(), 1L, List.of("java"));
+        EditQuestionCommand cmd = new EditQuestionCommand("更新后的问题标题内容",
+                "这里是一段更新后满足长度校验的问题正文，用来触发编辑问题的事件与标签差集调整。", List.of("ddd"));
+        when(clock.instant()).thenReturn(now);
+        when(questions.findById(2001L)).thenReturn(Optional.of(q));
+        when(questions.save(any(Question.class))).thenReturn(q);
+        when(renderer.toPlainText(any(), org.mockito.ArgumentMatchers.anyInt())).thenReturn("纯文本摘要");
+
+        service.edit(actor, 2001L, cmd);
+
+        verify(events).publish(any(QuestionEditedEvent.class));
+        verify(listCache).invalidateAll();
+        verify(audit).record(any(), any(), any(), any(), any());
+        verify(tagRepository).adjustUsage(List.of("java"), -1);
+        verify(tagRepository).adjustUsage(List.of("ddd"), 1);
+    }
+
+    @Test
+    void edit_notFound_throwsNotFoundAndDoesNotSave() {
+        EditQuestionCommand cmd = new EditQuestionCommand("指向不存在问题的标题文本",
+                "这里是一段满足长度校验的问题正文，用来触发问题不存在的异常分支。", List.of("java"));
+        when(clock.instant()).thenReturn(now);
+        when(questions.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.edit(actor, 999L, cmd));
+
+        verify(questions, never()).save(any(Question.class));
+        verify(events, never()).publish(any(QuestionEditedEvent.class));
+    }
+
+    @Test
+    void delete_managerSuccess_publishesDeletedEvent() {
+        Question q = persistedQuestion(actor.userId(), 1L, List.of("java"));
+        when(clock.instant()).thenReturn(now);
+        when(questions.findById(2001L)).thenReturn(Optional.of(q));
+        when(identity.canManageCourse(actor.userId(), 1L)).thenReturn(true);
+        when(questions.save(any(Question.class))).thenReturn(q);
+
+        service.delete(actor, 2001L);
+
+        verify(tagRepository).adjustUsage(List.of("java"), -1);
+        verify(events).publish(any(ContentDeletedEvent.class));
+        verify(listCache).invalidateAll();
+        verify(audit).record(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void delete_notFound_throwsNotFoundAndDoesNotSave() {
+        when(clock.instant()).thenReturn(now);
+        when(questions.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> service.delete(actor, 999L));
+
+        verify(questions, never()).save(any(Question.class));
+        verify(events, never()).publish(any(ContentDeletedEvent.class));
     }
 }
