@@ -182,6 +182,6 @@ class AnswerServiceTest {
         Actor normalStudent = new Actor(555L, "普通学生", Role.STUDENT);
         ForbiddenException ex = assertThrows(ForbiddenException.class, () ->
                 service.endorse(normalStudent, answerId, false));
-        assertEquals("无权执行教师认证", ex.code());
+        assertEquals("QA-3004", ex.code());
     }
 }

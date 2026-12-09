@@ -83,7 +83,7 @@ public class Answer {
         ensureNotDeleted();
         // 不变式：仅作者本人 / 课程管理者有权编辑
         if (!(this.authorId == actor.userId() || actorManagesCourse)) {
-            throw new ForbiddenException("无权编辑", "QA-3004");
+            throw new ForbiddenException("QA-3002", "无权编辑");
         }
         this.body = newBody;
         this.updatedAt = now;
@@ -103,11 +103,11 @@ public class Answer {
         ensureNotDeleted();
         // 不变式：只有课程管理者（教师）可以执行 endorse
         if (!actorManagesCourse) {
-            throw new ForbiddenException("无权执行教师认证", "QA-3005");
+            throw new ForbiddenException("QA-3004", "无权执行教师认证");
         }
         // 不变式：不能重复认证
         if (this.endorsedBy != null) {
-            throw new ConflictException("该回答已经被教师认证过，不可重复认证", "QA-2003");
+            throw new ConflictException("QA-2003", "该回答已经被教师认证过，不可重复认证");
         }
         this.endorsedBy = actor.userId();
         this.updatedAt = now;
@@ -123,13 +123,13 @@ public class Answer {
         ensureNotDeleted();
 
         if (this.authorId == actor.userId()) {
-            // 作者自己删：如果回答已经被采纳，禁止删除 QA-1015
+            // 作者自己删：如果回答已经被采纳，禁止删除 QA-1012
             if (answerIsAccepted) {
-                throw new BusinessRuleException("被采纳的回答，作者不能删除", "QA-1015");
+                throw new BusinessRuleException("QA-1012", "被采纳的回答，作者不能删除");
             }
         } else if (!actorManagesCourse) {
-            // 既不是作者，也不是课程管理员：无权删除 QA-3006
-            throw new ForbiddenException("无权删除", "QA-3006");
+            // 既不是作者，也不是课程管理员：无权删除 QA-3003
+            throw new ForbiddenException("QA-3003", "无权删除");
         }
 
         this.deletedAt = now;
@@ -144,7 +144,7 @@ public class Answer {
 
     public void ensureNotDeleted() {
         if (isDeleted()) {
-            throw new BusinessRuleException("资源已删除，禁止操作", "QA-1021");
+            throw new BusinessRuleException("QA-1020", "资源已删除，禁止操作");
         }
     }
 
