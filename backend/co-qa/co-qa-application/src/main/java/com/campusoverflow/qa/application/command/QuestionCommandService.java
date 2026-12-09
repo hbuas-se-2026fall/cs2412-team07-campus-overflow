@@ -60,6 +60,11 @@ public class QuestionCommandService {
     @Transactional
     public long post(Actor actor, PostQuestionCommand cmd) {
         Instant now = clock.instant();
+        // 若指定 courseId，先通过 IdentityApi 校验课程存在（6.3.3 实现要点）
+        if (cmd.courseId() != null) {
+            identity.findCourse(cmd.courseId())
+                    .orElseThrow(() -> new NotFoundException("ID-4002", "课程不存在或已删除"));
+        }
         Title title = new Title(cmd.title());
         MarkdownBody body = MarkdownBody.ofQuestion(cmd.body());
         Tags tagsVal = Tags.of(cmd.tags());

@@ -5,10 +5,12 @@ import com.campusoverflow.identity.api.UserSummary;
 import com.campusoverflow.qa.application.port.ContentRenderer;
 import com.campusoverflow.qa.application.port.QaReadModel;
 import com.campusoverflow.qa.application.port.QuestionListCache;
+import com.campusoverflow.qa.application.port.ViewCounter;
 import com.campusoverflow.shared.domain.NotFoundException;
 import com.campusoverflow.shared.page.PageRequest;
 import com.campusoverflow.shared.page.PageResult;
 import com.campusoverflow.shared.security.Actor;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,20 +24,25 @@ import org.springframework.transaction.annotation.Transactional;
 public class QuestionQueryService {
 
     private static final int EXCERPT_LENGTH = 160;
+    private static final int POPULAR_TAGS_MIN = 1;
+    private static final int POPULAR_TAGS_MAX = 50;
 
     private final QaReadModel readModel;
     private final IdentityApi identity;
     private final ContentRenderer renderer;
     private final QuestionListCache cache;
+    private final ViewCounter viewCounter;
 
     public QuestionQueryService(QaReadModel readModel,
                                 IdentityApi identity,
                                 ContentRenderer renderer,
-                                QuestionListCache cache) {
+                                QuestionListCache cache,
+                                ViewCounter viewCounter) {
         this.readModel = readModel;
         this.identity = identity;
         this.renderer = renderer;
         this.cache = cache;
+        this.viewCounter = viewCounter;
     }
 
     /**
@@ -94,6 +101,8 @@ public class QuestionQueryService {
     public QuestionDetailView detail(long questionId, Actor actor) {
         QuestionRow qRow = readModel.findQuestion(questionId)
                 .orElseThrow(() -> new NotFoundException("QA-4001", "该问题不存在或已删除"));
+        // 浏览计数：先写 Redis，定时批量落库（6.3.3 实现要点）
+        viewCounter.increment(questionId);
 
         List<AnswerRow> answerRows = readModel.findAnswers(questionId);
         List<CommentRow> commentRows = readModel.findComments(questionId);
@@ -151,6 +160,11 @@ public class QuestionQueryService {
                 })
                 .collect(Collectors.toList());
 
+        // 回答排序：已采纳优先 → 得分降序 → 时间升序（6.3.3 实现要点）
+        answerViews.sort(Comparator.comparing((AnswerView a) -> !a.accepted())
+                .thenComparing(Comparator.comparingInt(AnswerView::score).reversed())
+                .thenComparing(AnswerView::createdAt));
+
         // 组装评论 CommentView
         List<CommentView> commentViews = commentRows.stream()
                 .map(cr -> {
@@ -193,8 +207,9 @@ public class QuestionQueryService {
         );
     }
 
-    /** 热门标签 */
+    /** 热门标签：limit 钳制在 1–50（6.3.3 实现要点） */
     public List<TagView> popularTags(int limit) {
-        return readModel.popularTags(limit);
+        int clamped = Math.clamp(limit, POPULAR_TAGS_MIN, POPULAR_TAGS_MAX);
+        return readModel.popularTags(clamped);
     }
 }
