@@ -42,8 +42,12 @@ jobs:
         run: mvn -B -f backend/pom.xml verify -DskipITs -Djacoco.skip=false
 
       # 阶段 5：集成测试（Testcontainers 拉起真实 MySQL + Redis）
+      # 2026-12 起托管 runner 的 Docker 引擎最低只接受 API 1.40+，而 Testcontainers 1.20.6
+      # 内嵌的 docker-java 客户端默认用 1.32，会以 BadRequest(400) 失败；显式指定 API 版本。
       - name: 集成测试
-        run: mvn -B -f backend/pom.xml verify -Dsurefire.skip=true
+        env:
+          DOCKER_API_VERSION: "1.43"
+        run: mvn -B -f backend/pom.xml verify -Dsurefire.skip=true -Dapi.version=1.43
 
       - name: 归档测试报告
         if: always()
