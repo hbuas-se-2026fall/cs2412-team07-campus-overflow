@@ -30,8 +30,10 @@ jobs:
         run: mvn -B -f backend/pom.xml test
 
       # 阶段 3：架构适应度函数（ArchUnit：FF-1~FF-6）
+      # 注意：co-bootstrap 依赖其余业务模块的 jar，单模块 `-pl co-bootstrap` 在干净 runner 上
+      # 无法解析兄弟模块（仓库里没有这些构件），会以“找不到依赖”失败；必须带 -am 走 reactor 编译。
       - name: 架构约束检查
-        run: mvn -B -f backend/pom.xml test -pl co-bootstrap -Dtest=ArchitectureTest -DfailIfNoTests=false
+        run: mvn -B -f backend/pom.xml test -pl co-bootstrap -am -Dtest=ArchitectureTest -DfailIfNoTests=false
 
       # 阶段 4：领域层覆盖率门禁（低于阈值直接失败）
       - name: 覆盖率门禁
