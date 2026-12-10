@@ -32,16 +32,52 @@ public class LeaderboardService {
         this.clock = clock;
     }
 
+    /**
+     * 声誉变化 → 增量写入周/月/学期榜。消费端幂等：同一 eventId 重复投递直接跳过，
+     * 否则 Redis 的 ZINCRBY 会把分数重复累加。
+     */
     @EventListener
     @Transactional
     public void on(ReputationChangedEvent e) {
-        // TODO(S3)：实现 LeaderboardService.on——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：LeaderboardService.on 尚未实现");
+        if (!processed.markProcessed(e.eventId(), "reputation-leaderboard")) {
+            return;
+        }
+        store.increment(e.userId(), e.delta(), e.occurredAt());
     }
 
+    /**
+     * 榜单：周/月/学期来自 Redis ZSET；总榜（ALL）直接读账户表当前声誉。
+     * 昵称批量补齐，避免每人一次远程调用。
+     */
     @Transactional(readOnly = true)
     public List<LeaderboardEntryView> top(LeaderboardPeriod period, int limit) {
-        // TODO(S3)：实现 LeaderboardService.top——参考领域单元测试与 arc42 文档中的业务规则
-        throw new UnsupportedOperationException("TODO(S3)：LeaderboardService.top 尚未实现");
+        if (limit <= 0) {
+            return List.of();
+        }
+        List<LeaderboardStore.Entry> entries = period == LeaderboardPeriod.ALL
+                ? totalFromAccounts(limit)
+                : store.top(period, clock.instant(), limit);
+        if (entries.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, UserSummary> users = identity.findUsers(entries.stream().map(LeaderboardStore.Entry::userId).toList());
+        List<LeaderboardEntryView> views = new ArrayList<>(entries.size());
+        int rank = 1;
+        for (LeaderboardStore.Entry entry : entries) {
+            UserSummary user = users.get(entry.userId());
+            views.add(new LeaderboardEntryView(
+                    rank++,
+                    entry.userId(),
+                    user == null ? "用户" + entry.userId() : user.displayName(),
+                    user != null && user.verified(),
+                    entry.score()));
+        }
+        return views;
+    }
+
+    private List<LeaderboardStore.Entry> totalFromAccounts(int limit) {
+        return accounts.topByReputation(limit).stream()
+                .map(a -> new LeaderboardStore.Entry(a.userId(), a.reputation()))
+                .toList();
     }
 }
