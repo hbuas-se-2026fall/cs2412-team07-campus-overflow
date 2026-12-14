@@ -1,6 +1,12 @@
 # CampusOverflow 交付证据索引
 
-更新时间：2026-11-12。唯一交付仓库为老师仓库。本索引只登记可追溯证据；配置存在、计划命令和历史验证不能互相替代。
+更新时间：2026-12-14。唯一交付仓库为老师仓库。本索引只登记可追溯证据；配置存在、计划命令和历史验证不能互相替代。
+
+## 2026-12-14 候选提交新增证据
+
+老师 PR #10 `59c54cc` 已包含 A/B完整候选，最新 Actions run `48442269526` 后端与前端成功、镜像Job跳过。后端CI中的 `CampusOverflowFlowIT` 3项通过；Discovery MySQL IT仍跳过2项。C在相同业务源码树上已保存显式测试库2/2、四领域覆盖率、ArchUnit、主链路与扩展HTTP验证摘要到老师 PR #11；详细本机日志只保存在 `C:\CodexTemp`，未提交凭据或大日志。
+
+PR #10尚未合入 `main`，所以这些证据状态为“候选提交已验证”，不是“最终main已验收”。本轮Docker Desktop因WSL2创建VM返回 `HCS_E_HYPERV_NOT_INSTALLED`，镜像、完整Compose、Prometheus/Grafana、Smoke和压测没有执行。
 
 课程 Lab1～Lab8 的状态、缺项和负责人以 `docs/c/交付材料清单.md` 为准；本文只索引已存在证据和本 PR 新增的可执行资产，不复制课程状态矩阵。
 

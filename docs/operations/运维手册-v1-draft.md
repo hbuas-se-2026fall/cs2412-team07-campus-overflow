@@ -1,6 +1,8 @@
 # CampusOverflow 运维手册 v1 草稿
 
-状态：待整体验收。基线：老师仓库 `main@12eef8a`。本手册不包含密码、令牌或线上地址。
+状态：待整体验收。正式基线仍为老师仓库 `main@12eef8a`；已验证但未合入的候选为 PR #10 `59c54cc`。本手册不包含密码、令牌或线上地址。
+
+2026-12-14复核：候选提交的后端、前端、ArchUnit、70%领域覆盖门禁和Bootstrap E2E已在GitHub Actions成功；镜像Job仍跳过。本机Compose配置语法通过，但Docker Desktop后端因Windows/WSL虚拟机条件 `HCS_E_HYPERV_NOT_INSTALLED` 无法启动，因此本轮未执行镜像、整套Compose、监控、Smoke或压测。修复系统条件后必须按第3节重新实际运行，不能把本段配置核对写成部署通过。
 
 ## 1. 状态标记
 
@@ -44,7 +46,7 @@ Invoke-RestMethod http://127.0.0.1:8080/actuator/health/readiness
 Invoke-WebRequest http://127.0.0.1/
 ```
 
-当前 A/B 组合不能编译，因此本节尚未成功执行。
+当前候选代码已经能够编译并通过CI，但本轮受Docker Desktop后端无法启动阻塞，因此本节仍未成功执行。
 
 ### 3.4 启动监控（待验）
 
