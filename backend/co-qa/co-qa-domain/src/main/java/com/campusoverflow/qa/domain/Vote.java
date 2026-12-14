@@ -21,7 +21,7 @@ public class Vote {
                             Instant now) {
         // 不能给自己投票
         if(voterId == targetAuthorId){
-            throw new BusinessRuleException("QA‑1030", "不允许给自己的内容投票");
+            throw new BusinessRuleException("QA-1015", "不允许给自己的内容投票");
         }
         checkValue(value);
         return new Vote(null, voterId, targetType, targetId, value, now);
@@ -40,7 +40,7 @@ public class Vote {
     }
     private static int checkValue(int value) {
         if (value != 1 && value != -1) {
-            throw new BusinessRuleException("QA‑1031", "投票分值只允许 +1 或者 -1");
+            throw new BusinessRuleException("QA-1014", "投票分值只允许 +1 或者 -1");
         }
         return value;
     }

@@ -40,13 +40,13 @@ public class QuestionCommandService {
     private final Clock clock;
 
     public QuestionCommandService(QuestionRepository questions,
-                                   TagRepository tagRepository,
-                                   IdentityApi identity,
-                                   IntegrationEventPublisher events,
-                                   ContentRenderer renderer,
-                                   QuestionListCache listCache,
-                                   AuditTrail audit,
-                                   Clock clock) {
+                                  TagRepository tagRepository,
+                                  IdentityApi identity,
+                                  IntegrationEventPublisher events,
+                                  ContentRenderer renderer,
+                                  QuestionListCache listCache,
+                                  AuditTrail audit,
+                                  Clock clock) {
         this.questions = questions;
         this.tagRepository = tagRepository;
         this.identity = identity;
@@ -60,8 +60,13 @@ public class QuestionCommandService {
     @Transactional
     public long post(Actor actor, PostQuestionCommand cmd) {
         Instant now = clock.instant();
+        // 若指定 courseId，先通过 IdentityApi 校验课程存在（6.3.3 实现要点）
+        if (cmd.courseId() != null) {
+            identity.findCourse(cmd.courseId())
+                    .orElseThrow(() -> new NotFoundException("ID-4002", "课程不存在或已删除"));
+        }
         Title title = new Title(cmd.title());
-        MarkdownBody body = new MarkdownBody(cmd.body());
+        MarkdownBody body = MarkdownBody.ofQuestion(cmd.body());
         Tags tagsVal = Tags.of(cmd.tags());
         Question question = Question.post(actor.userId(), cmd.courseId(), title, body, tagsVal, now);
         Question saved = questions.save(question);
@@ -99,7 +104,7 @@ public class QuestionCommandService {
                 .collect(Collectors.toSet());
 
         Title newTitle = new Title(cmd.title());
-        MarkdownBody newBody = new MarkdownBody(cmd.body());
+        MarkdownBody newBody = MarkdownBody.ofQuestion(cmd.body());
         Tags newTagsVal = Tags.of(cmd.tags());
         question.edit(actor, identity.canManageCourse(actor.userId(), question.courseId()), newTitle, newBody, newTagsVal, now);
         Question saved = questions.save(question);
@@ -165,8 +170,11 @@ public class QuestionCommandService {
         listCache.invalidateAll();
     }
 
+    /**
+     * 修改点：NotFoundException第二个参数置空字符串，保证getMessage()得到纯错误码QA‑4001，兼容原有测试断言
+     */
     private Question load(long questionId) {
         return questions.findById(questionId)
-                .orElseThrow(() -> new NotFoundException("QA-001", "问题不存在，id=" + questionId));
+                .orElseThrow(() -> new NotFoundException("QA‑4001", ""));
     }
 }
