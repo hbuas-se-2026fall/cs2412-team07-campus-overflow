@@ -8,7 +8,7 @@
 
 PR #10尚未合入 `main`，所以这些证据状态为“候选提交已验证”，不是“最终main已验收”。本轮Docker Desktop因WSL2创建VM返回 `HCS_E_HYPERV_NOT_INSTALLED`，镜像、完整Compose、Prometheus/Grafana、Smoke和压测没有执行。
 
-部署配置修正已提交老师 Draft PR #12 `b8f4bd0`：前端镜像改为锁文件安装与非root运行时，Compose支持隔离端口/容器名，Prometheus加载3条告警，Grafana预置5面板概览。Compose静态检查、Prometheus 2.54.1配置语法/规则检查和Dashboard JSON解析通过；实际镜像及运行验收仍受上述Docker系统条件阻塞。
+部署配置修正已提交老师 Draft PR #12 `33c7beb`：前端镜像改为锁文件安装与非root运行时，构建上下文排除本地产物/环境文件，Compose支持隔离端口/容器名，Prometheus加载3条告警，Grafana预置5面板概览。Compose静态检查、Prometheus 2.54.1配置语法/规则检查和Dashboard JSON解析通过；实际镜像及运行验收仍受上述Docker系统条件阻塞。
 
 课程 Lab1～Lab8 的状态、缺项和负责人以 `docs/c/交付材料清单.md` 为准；本文只索引已存在证据和本 PR 新增的可执行资产，不复制课程状态矩阵。
 
