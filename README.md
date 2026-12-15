@@ -4,9 +4,9 @@ CampusOverflow 是《软件工程》课程贯穿项目：一个按课程组织�
 投票、采纳、评论、教师认证、悬赏、声誉/徽章/排行榜、中文全文检索、相关问题、站内通知，以及管理员
 校园身份审批与内容软下架。
 
-> 最终验收版本：`main@24bafe1d8d18c70ccefee173b7998244684681eb`（PR #12 已合并）。
+> 最终验收版本：main HEAD `6192e0bdf41312e5d191f0994b68de37c62dd483`（v1.0-final 标签，PR #13 合并）；验收基线 `24bafe1`（PR #12 合并）。
 > 本机正式演示：`http://127.0.0.1:8090`；彩排环境保留在 `http://127.0.0.1:8089`。
-> `v1.0-final` 标签尚未创建，创建命令见 `docs/defense/D7-部署与运维手册.md`。
+> `v1.0-final` 附注标签已创建并指向 6192e0b；发布与回滚命令见 `docs/defense/D7-部署与运维手册.md`。
 
 本仓库是团队最终交付分支，基于教师提供的 27 模块 Spring Boot 3.4 / React 18 骨架完成四个限界上下文：
 
@@ -101,6 +101,7 @@ pwsh ./scripts/defense-e2e.ps1 -BaseUrl http://127.0.0.1:8089 `
 ## 5. 架构与文档
 
 - 模块化单体：`backend/` 下 27 个 Maven 模块，四上下文各自 api/domain/application/infrastructure/interfaces。
+- 上下文映射（架构图）：[`docs/ddd/context-map.png`](docs/ddd/context-map.png)。
 - 跨上下文只经 `*-api` 或集成事件；发件箱保证最终一致性，消费端幂等。
 - 关键决策见 [`docs/adr/`](docs/adr/)；上下文映射、聚合、术语见 [`docs/ddd/`](docs/ddd/)。
 - 错误码与 HTTP 映射见 [`docs/错误码.md`](docs/错误码.md)。
@@ -115,7 +116,7 @@ pwsh ./scripts/defense-e2e.ps1 -BaseUrl http://127.0.0.1:8089 `
   监控采集的实际结果记录在 `docs/defense/`，以对应证据中的提交 SHA、命令输出与截图为准。
 - 未完成的外部条件：课程要求的分支保护截图、真实 Sprint 会议/评审记录、SonarQube 服务端门禁、
   校园网线上域名与个人签字材料需要团队/教师/服务器提供；本地可运行不等于已部署到公网。
-- `v1.0-final` 标签在最终候选提交通过后由团队按发布流程创建；不要在验证前移动或伪造标签。
+- `v1.0-final` 标签已打在 6192e0b；不要移动或覆盖已有标签，验收前不伪造标签。
 
 ## 7. 已知限制
 
