@@ -8,6 +8,8 @@ import { AskPage } from './pages/AskPage';
 import { LoginPage } from './pages/LoginPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { EditQuestionPage } from './pages/EditQuestionPage';
+import { AdminPage } from './pages/AdminPage';
 
 function Header() {
   const { me, logout } = useAuth();
@@ -43,6 +45,7 @@ function Header() {
       <nav>
         <Link to="/">问题</Link>
         <Link to="/leaderboard">排行榜</Link>
+        {me?.role === 'ADMIN' && <Link to="/admin">管理台</Link>}
         {me && (
           <Link to="/notifications" title={unreadError ? '未读数量更新失败，稍后将自动重试' : undefined}>
             通知{unread > 0 && <span className="badge">{unread}</span>}
@@ -79,10 +82,12 @@ export function App() {
           <Routes>
             <Route path="/" element={<QuestionListPage />} />
             <Route path="/questions/:id" element={<QuestionDetailPage />} />
+            <Route path="/questions/:id/edit" element={<RequireAuth><EditQuestionPage /></RequireAuth>} />
             <Route path="/ask" element={<RequireAuth><AskPage /></RequireAuth>} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
+            <Route path="/admin" element={<RequireAuth><AdminPage /></RequireAuth>} />
           </Routes>
         </main>
       </AuthProvider>

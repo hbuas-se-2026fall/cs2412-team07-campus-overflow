@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "baseUrl": "http://127.0.0.1:8089",
+  "runId": "764556",
+  "studentUser": "ui764556",
+  "studentName": "验收生764556",
+  "questionId": 25,
+  "reputationBefore": 60,
+  "reputationAfter": 85,
+  "forbiddenStatus": 403,
+  "highlight": {
+    "codeBlocks": 1,
+    "highlighted": true,
+    "classes": [
+      "language-java hljs"
+    ],
+    "xss": false,
+    "scriptTags": 1
+  },
+  "narrow": {
+    "viewport": 390,
+    "docWidth": 390
+  },
+  "timestamp": "2026-12-15T10:16:22.691Z"
+}

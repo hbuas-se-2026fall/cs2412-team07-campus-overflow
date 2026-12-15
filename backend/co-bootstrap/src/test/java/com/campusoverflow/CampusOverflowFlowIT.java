@@ -3,6 +3,7 @@ package com.campusoverflow;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -10,6 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.campusoverflow.identity.application.AdminUserService;
+import com.campusoverflow.identity.application.CreateStaffCommand;
+import com.campusoverflow.shared.security.Actor;
+import com.campusoverflow.shared.security.Role;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +62,9 @@ class CampusOverflowFlowIT {
 
     @Autowired
     ObjectMapper json;
+
+    @Autowired
+    AdminUserService admins;
 
     @Test
     void 提问到采纳的完整链路会异步结算声誉并更新搜索与通知() throws Exception {
@@ -135,6 +143,67 @@ class CampusOverflowFlowIT {
         mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"2026001\",\"password\":\"Campus2026\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void 越权编辑被服务端拒绝且管理员软下架回答后学生不可见() throws Exception {
+        register("2026004", "验收学生甲", "it-a@campus.edu.cn");
+        register("2026005", "验收学生乙", "it-b@campus.edu.cn");
+        admins.createStaff(new Actor(0L, "system", Role.ADMIN),
+                new CreateStaffCommand("adminit01", "验收管理员", "it-admin@campus.edu.cn",
+                        "Campus2026", Role.ADMIN, "信息中心"));
+        MockHttpSession studentA = login("2026004");
+        MockHttpSession studentB = login("2026005");
+        MockHttpSession admin = login("adminit01");
+
+        long questionId = idOf(mvc.perform(post("/api/v1/questions").session(studentA).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"管理员下架与越权编辑的验收问题",
+                                 "body":"正文包含代码块与危险 HTML：```java\\nint safe = 1;\\n``` <script>alert('xss')</script>",
+                                 "tags":["安全","验收"]}
+                                """))
+                .andExpect(status().isCreated()).andReturn());
+
+        long acceptedAnswerId = idOf(mvc.perform(post("/api/v1/questions/" + questionId + "/answers")
+                        .session(studentB).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"body\":\"第一条回答用于采纳，必须在管理员下架第二条回答后继续保留。\"}"))
+                .andExpect(status().isCreated()).andReturn());
+        long removableAnswerId = idOf(mvc.perform(post("/api/v1/questions/" + questionId + "/answers")
+                        .session(studentB).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"body\":\"第二条回答专用于管理员软下架验收，删除后学生不可见。\"}"))
+                .andExpect(status().isCreated()).andReturn());
+
+        mvc.perform(put("/api/v1/questions/" + questionId).session(studentB).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"越权修改不应成功的标题",
+                                 "body":"非作者学生发起的编辑请求必须由服务端拒绝。",
+                                 "tags":["安全"]}
+                                """))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(put("/api/v1/questions/" + questionId + "/accepted-answer")
+                        .session(studentA).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"answerId\":" + acceptedAnswerId + "}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(delete("/api/v1/answers/" + removableAnswerId).session(admin).with(csrf()))
+                .andExpect(status().isNoContent());
+
+        MvcResult detail = mvc.perform(get("/api/v1/questions/" + questionId).session(studentA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.acceptedAnswerId").value(acceptedAnswerId))
+                .andReturn();
+        JsonNode root = json.readTree(detail.getResponse().getContentAsString());
+        boolean acceptedVisible = false;
+        boolean removedVisible = false;
+        for (JsonNode answer : root.path("answers")) {
+            acceptedVisible |= answer.path("id").asLong() == acceptedAnswerId;
+            removedVisible |= answer.path("id").asLong() == removableAnswerId;
+        }
+        if (!acceptedVisible || removedVisible || root.path("bodyHtml").asText().contains("<script")) {
+            throw new AssertionError("软下架、保留已采纳回答或 HTML 安全处理不符合预期");
+        }
     }
 
     private long register(String username, String displayName, String email) throws Exception {

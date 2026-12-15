@@ -1,11 +1,11 @@
 # 一键启动完整环境：docker compose -f deploy/docker-compose.yml --profile observability up -d --build
 # 仅启动应用（不含监控）：docker compose -f deploy/docker-compose.yml up -d --build
-name: campus-overflow
+name: ${COMPOSE_PROJECT_NAME:-campus-overflow}
 
 services:
   mysql:
     image: mysql:8.0.39
-    container_name: co-mysql
+    container_name: ${MYSQL_CONTAINER_NAME:-co-mysql}
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
@@ -13,23 +13,23 @@ services:
       - --innodb-ft-enable-stopword=0      # 避免 ngram 词元因包含停用词被丢弃
       - --default-time-zone=+00:00         # 全库统一 UTC
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pwd}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: campus_overflow
       MYSQL_USER: campus
-      MYSQL_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
-    ports: ["3306:3306"]
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    ports: ["${MYSQL_HOST_PORT:-3306}:3306"]
     volumes: ["mysql-data:/var/lib/mysql"]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-root_dev_pwd}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 5s
       timeout: 5s
       retries: 20
 
   redis:
     image: redis:7-alpine
-    container_name: co-redis
+    container_name: ${REDIS_CONTAINER_NAME:-co-redis}
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
-    ports: ["6379:6379"]
+    ports: ["${REDIS_HOST_PORT:-6379}:6379"]
     volumes: ["redis-data:/data"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -41,20 +41,21 @@ services:
     build:
       context: ..
       dockerfile: deploy/backend.Dockerfile
-    container_name: co-backend
+    container_name: ${BACKEND_CONTAINER_NAME:-co-backend}
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES:-prod,demo}   # demo 会写入演示数据，正式使用时去掉
       DB_HOST: mysql
       DB_USER: campus
-      DB_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       REDIS_HOST: redis
-      CO_FIELD_KEY: ${CO_FIELD_KEY:-GB7LwwDgcWpslCMsYtIkTbDrzER+IbjJwhtSu7LPz1I=}
+      CO_FIELD_KEY: ${CO_FIELD_KEY:?set CO_FIELD_KEY}
+      CO_DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD}
       COOKIE_SECURE: "false"                                   # 通过 HTTPS 发布时改为 true
       TZ: UTC
     depends_on:
       mysql: { condition: service_healthy }
       redis: { condition: service_healthy }
-    ports: ["8080:8080"]
+    ports: ["${BACKEND_HOST_PORT:-8080}:8080"]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
       interval: 10s
@@ -65,27 +66,39 @@ services:
     build:
       context: ..
       dockerfile: deploy/frontend.Dockerfile
-    container_name: co-web
+    container_name: ${WEB_CONTAINER_NAME:-co-web}
     depends_on:
-      backend: { condition: service_started }
-    ports: ["80:80"]
+      backend: { condition: service_healthy }
+    ports: ["${WEB_HOST_PORT:-80}:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
 
   prometheus:
     image: prom/prometheus:v2.54.1
-    container_name: co-prometheus
+    container_name: ${PROMETHEUS_CONTAINER_NAME:-co-prometheus}
     profiles: ["observability"]
-    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
-    ports: ["9090:9090"]
+    depends_on:
+      backend: { condition: service_healthy }
+    volumes:
+      - "./prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+      - "./prometheus-alerts.yml:/etc/prometheus/alerts.yml:ro"
+    ports: ["${PROMETHEUS_HOST_PORT:-9090}:9090"]
 
   grafana:
     image: grafana/grafana:11.2.0
-    container_name: co-grafana
+    container_name: ${GRAFANA_CONTAINER_NAME:-co-grafana}
     profiles: ["observability"]
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD}
     depends_on: [prometheus]
-    ports: ["3000:3000"]
-    volumes: ["grafana-data:/var/lib/grafana"]
+    ports: ["${GRAFANA_HOST_PORT:-3000}:3000"]
+    volumes:
+      - "grafana-data:/var/lib/grafana"
+      - "./grafana/provisioning:/etc/grafana/provisioning:ro"
+      - "./grafana/dashboards:/var/lib/grafana/dashboards:ro"
 
 volumes:
   mysql-data:

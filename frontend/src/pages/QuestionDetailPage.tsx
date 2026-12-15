@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { MarkdownPreview } from '../components/MarkdownPreview';
+import { SafeHtml } from '../components/SafeHtml';
 import type { QuestionDetail } from '../types';
 
 export function QuestionDetailPage() {
@@ -14,6 +15,7 @@ export function QuestionDetailPage() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const [answerSubmitting, setAnswerSubmitting] = useState(false);
+  const [deletingAnswerId, setDeletingAnswerId] = useState<number | null>(null);
 
   const load = useCallback(() => {
     api.question(questionId).then(setQ).catch((e) => setError(e.message));
@@ -45,6 +47,20 @@ export function QuestionDetailPage() {
 
   const canManage = q.permissions.canManage;
 
+  const deleteAnswer = async (answerId: number) => {
+    if (deletingAnswerId !== null || !window.confirm('确认下架这条回答？该操作为软删除。')) return;
+    setDeletingAnswerId(answerId);
+    setError('');
+    try {
+      await api.deleteAnswer(answerId);
+      load();
+    } catch (requestError) {
+      setError((requestError as Error).message);
+    } finally {
+      setDeletingAnswerId(null);
+    }
+  };
+
   return (
     <div className="layout">
       <article>
@@ -53,6 +69,7 @@ export function QuestionDetailPage() {
           {q.author.displayName} · {new Date(q.createdAt).toLocaleString('zh-CN')} · {q.viewCount} 次浏览
           {q.course && <> · 课程 {q.course.name}</>}
         </p>
+        {q.permissions.canEdit && <p><Link to={`/questions/${q.id}/edit`}>编辑问题</Link></p>}
 
         <div className="post">
           <div className="votebox">
@@ -61,8 +78,7 @@ export function QuestionDetailPage() {
             <button disabled={!me} onClick={() => act(() => api.vote('QUESTION', q.id, q.myVote === -1 ? 0 : -1))}>▼</button>
           </div>
           <div className="body">
-            {/* 正文由后端渲染并经 commonmark + OWASP Sanitizer 双重净化 */}
-            <div dangerouslySetInnerHTML={{ __html: q.bodyHtml }} />
+            <SafeHtml html={q.bodyHtml} />
             <div className="tagrow">{q.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>
             <CommentList comments={q.comments} targetType="QUESTION" targetId={q.id} onDone={load} canComment={!!me} />
             {canManage && <BountyDialog questionId={q.id} onDone={load} />}
@@ -79,7 +95,7 @@ export function QuestionDetailPage() {
               {q.acceptedAnswerId === a.id && <span className="check-mark" title="已采纳">✔</span>}
             </div>
             <div className="body">
-              <div dangerouslySetInnerHTML={{ __html: a.bodyHtml }} />
+              <SafeHtml html={a.bodyHtml} />
               <p className="muted">
                 {a.author.displayName}
                 {a.endorsedBy && <span className="endorsed">教师认证 · {a.endorsedBy.displayName}</span>}
@@ -89,6 +105,11 @@ export function QuestionDetailPage() {
                 {q.permissions.canAccept && !q.acceptedAnswerId &&
                   <button onClick={() => act(() => api.accept(q.id, a.id))}>采纳此回答</button>}
                 {canManage && !a.endorsedBy && <button onClick={() => act(() => api.endorse(a.id))}>教师认证</button>}
+                {me?.role === 'ADMIN' && q.acceptedAnswerId !== a.id && (
+                  <button className="danger" disabled={deletingAnswerId !== null} onClick={() => void deleteAnswer(a.id)}>
+                    {deletingAnswerId === a.id ? '下架中…' : '下架回答'}
+                  </button>
+                )}
               </div>
               <CommentList comments={a.comments} targetType="ANSWER" targetId={a.id} onDone={load} canComment={!!me} />
             </div>

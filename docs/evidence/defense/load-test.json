@@ -1,0 +1,16 @@
+{
+  "url": "http://127.0.0.1:8089/api/v1/questions?page=1&size=20",
+  "requests": 200,
+  "concurrency": 10,
+  "elapsedSeconds": 1.162,
+  "throughputRps": 172.17,
+  "latencyMs": {
+    "min": 25.9,
+    "p50": 43.26,
+    "p95": 93.96,
+    "max": 287.65
+  },
+  "errors": 0,
+  "errorSample": [],
+  "note": "本机 Windows/Docker Desktop，问题列表缓存已预热；结果仅用于课程容量对比，不代表公网 SLA。"
+}

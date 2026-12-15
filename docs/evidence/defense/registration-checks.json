@@ -1,0 +1,44 @@
+[
+  {
+    "case": "已有学号重复注册",
+    "httpStatus": 409,
+    "body": {
+      "type": "about:blank",
+      "title": "Conflict",
+      "status": 409,
+      "detail": "该学号/工号已注册",
+      "instance": "/api/v1/auth/register",
+      "code": "ID-2001"
+    }
+  },
+  {
+    "case": "密码不含数字",
+    "httpStatus": 422,
+    "body": {
+      "type": "about:blank",
+      "title": "Unprocessable Entity",
+      "status": 422,
+      "detail": "密码必须同时包含字母和数字",
+      "instance": "/api/v1/auth/register",
+      "code": "ID-1004"
+    }
+  },
+  {
+    "case": "学号含连字符",
+    "httpStatus": 400,
+    "body": {
+      "type": "about:blank",
+      "title": "Bad Request",
+      "status": 400,
+      "detail": "请求参数校验失败",
+      "instance": "/api/v1/auth/register",
+      "code": "SYS-400-VALIDATION",
+      "errors": [
+        {
+          "message": "学号/工号必须为 4–20 位英文字母或数字",
+          "field": "username"
+        }
+      ]
+    }
+  }
+]
