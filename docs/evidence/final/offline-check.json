@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "baseUrl": "http://127.0.0.1:8090",
+  "blocked": [
+    "https://example.com/"
+  ],
+  "checks": {
+    "login": true,
+    "list": true,
+    "detail": true,
+    "externalBlocked": true,
+    "externalFetchCode": "blocked"
+  }
+}
