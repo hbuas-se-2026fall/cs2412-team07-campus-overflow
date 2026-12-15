@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CourseApplication.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Identity 身份与认证 :: domain（纯 Java）</a> &gt; <a href="index.source.html" class="el_package">com.campusoverflow.identity.domain</a> &gt; <span class="el_source">CourseApplication.java</span></div><h1>CourseApplication.java</h1><pre class="source lang-java linenums">package com.campusoverflow.identity.domain;
+
+import com.campusoverflow.shared.domain.BusinessRuleException;
+import java.time.Instant;
+
+public class CourseApplication {
+    private final Long id;
+    private final Long applicantUserId;
+    private final Long courseId;
+    private CourseApplicationStatus status;
+    private String rejectReason;
+    private final Instant applyTime;
+    private Instant operateTime;
+
+    private CourseApplication(Long id,
+                              Long applicantUserId,
+                              Long courseId,
+                              CourseApplicationStatus status,
+                              String rejectReason,
+                              Instant applyTime,
+<span class="fc" id="L21">                              Instant operateTime) {</span>
+<span class="fc" id="L22">        this.id = id;</span>
+<span class="fc" id="L23">        this.applicantUserId = applicantUserId;</span>
+<span class="fc" id="L24">        this.courseId = courseId;</span>
+<span class="fc" id="L25">        this.status = status;</span>
+<span class="fc" id="L26">        this.rejectReason = rejectReason;</span>
+<span class="fc" id="L27">        this.applyTime = applyTime;</span>
+<span class="fc" id="L28">        this.operateTime = operateTime;</span>
+<span class="fc" id="L29">    }</span>
+
+    /**
+     * 工厂方法：发起选课申请
+     * @param applicantUserId 申请人id
+     * @param courseId 课程id
+     * @param now 当前时间，由应用层传入，领域禁止直接Instant.now()
+     */
+    public static CourseApplication create(Long applicantUserId, Long courseId, Instant now) {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (applicantUserId == null) {</span>
+<span class="fc" id="L39">            throw new BusinessRuleException(&quot;ID‑1021&quot;, &quot;申请人ID不能为空&quot;);</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (courseId == null) {</span>
+<span class="fc" id="L42">            throw new BusinessRuleException(&quot;ID‑1022&quot;, &quot;课程ID不能为空&quot;);</span>
+        }
+<span class="fc" id="L44">        return new CourseApplication(</span>
+                null,
+                applicantUserId,
+                courseId,
+                CourseApplicationStatus.PENDING,
+                null,
+                now,
+                now
+        );
+    }
+
+    /**
+     * 仓储重建（reconstitute）：仅由持久化适配器还原历史数据，不重复工厂业务校验。
+     * @param id 申请单id
+     * @param applicantUserId 申请人id
+     * @param courseId 课程id
+     * @param status 申请状态
+     * @param rejectReason 驳回理由
+     * @param applyTime 申请时间
+     * @param operateTime 审批操作时间
+     */
+    public static CourseApplication reconstitute(Long id, Long applicantUserId, Long courseId,
+                                                  CourseApplicationStatus status, String rejectReason,
+                                                  Instant applyTime, Instant operateTime) {
+<span class="nc" id="L68">        return new CourseApplication(id, applicantUserId, courseId, status, rejectReason, applyTime, operateTime);</span>
+    }
+
+    /**
+     * 领域方法：审批通过
+     * @param now 时间，应用层传入
+     */
+    public void approve(Instant now) {
+<span class="fc" id="L76">        guardCanOperate();</span>
+<span class="fc" id="L77">        this.status = CourseApplicationStatus.APPROVED;</span>
+<span class="fc" id="L78">        this.rejectReason = null;</span>
+<span class="fc" id="L79">        this.operateTime = now;</span>
+<span class="fc" id="L80">    }</span>
+
+    /**
+     * 领域方法：驳回申请
+     * @param reason 驳回理由
+     * @param now 时间，应用层传入
+     */
+    public void reject(String reason, Instant now) {
+<span class="fc" id="L88">        guardCanOperate();</span>
+<span class="fc bfc" id="L89" title="All 4 branches covered.">        if (reason == null || reason.isBlank()) {</span>
+<span class="fc" id="L90">            throw new BusinessRuleException(&quot;ID‑1023&quot;, &quot;驳回理由不能为空&quot;);</span>
+        }
+<span class="fc" id="L92">        this.status = CourseApplicationStatus.REJECTED;</span>
+<span class="fc" id="L93">        this.rejectReason = reason;</span>
+<span class="fc" id="L94">        this.operateTime = now;</span>
+<span class="fc" id="L95">    }</span>
+
+    /**
+     * 领域不变量守卫：只有PENDING待审批状态才允许审批操作
+     */
+    private void guardCanOperate() {
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (!CourseApplicationStatus.PENDING.equals(this.status)) {</span>
+            // 修改错误码为测试预期 ID-3004
+<span class="fc" id="L103">            throw new BusinessRuleException(&quot;ID-3004&quot;, &quot;仅待审批状态的申请可以执行审批操作&quot;);</span>
+        }
+<span class="fc" id="L105">    }</span>
+
+    // ============ getter ============
+    public Long getId() {
+<span class="fc" id="L109">        return id;</span>
+    }
+
+    public Long getApplicantUserId() {
+<span class="fc" id="L113">        return applicantUserId;</span>
+    }
+
+    public Long getCourseId() {
+<span class="fc" id="L117">        return courseId;</span>
+    }
+
+    public CourseApplicationStatus getStatus() {
+<span class="fc" id="L121">        return status;</span>
+    }
+
+    public String getRejectReason() {
+<span class="fc" id="L125">        return rejectReason;</span>
+    }
+
+    public Instant getApplyTime() {
+<span class="fc" id="L129">        return applyTime;</span>
+    }
+
+    public Instant getOperateTime() {
+<span class="fc" id="L133">        return operateTime;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,14 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,AnswerEndorsedDomainEvent,0,15,0,0,0,1,0,1,0,1
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,AnswerEditedDomainEvent,0,15,0,0,0,1,0,1,0,1
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,Title,0,13,0,0,0,3,0,1,0,1
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,Question,35,273,6,30,9,65,13,30,7,18
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,MarkdownBody,0,30,0,0,0,5,0,3,0,3
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,Tags,6,45,1,5,1,11,1,5,0,3
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,TagName,6,32,1,3,1,7,1,3,0,2
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,AnswerSubmittedDomainEvent,0,15,0,0,0,1,0,1,0,1
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,Comment,29,103,2,8,6,27,7,10,5,7
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,Vote,30,75,0,6,8,21,7,8,7,5
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,AnswerDeletedDomainEvent,0,15,0,0,0,1,0,1,0,1
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,Answer,28,259,1,19,8,68,6,26,5,17
+Q&A 问答核心 :: domain（纯 Java）,com.campusoverflow.qa.domain,TargetType,0,15,0,0,0,3,0,1,0,1

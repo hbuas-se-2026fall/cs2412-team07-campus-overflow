@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReputationAccount.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Reputation 声誉与激励 :: domain（纯 Java）</a> &gt; <a href="index.source.html" class="el_package">com.campusoverflow.reputation.domain</a> &gt; <span class="el_source">ReputationAccount.java</span></div><h1>ReputationAccount.java</h1><pre class="source lang-java linenums">package com.campusoverflow.reputation.domain;
+
+import com.campusoverflow.shared.domain.BusinessRuleException;
+
+/**
+ * 声誉账户。不变量：reputation 恒等于该用户所有账本流水 delta 之和（由对账任务 FF-8 验证）。
+ * 悬赏积分 = 可用 + 冻结，冻结部分在悬赏结算或到期时释放。
+ */
+public class ReputationAccount {
+
+    private final long userId;
+    private int reputation;
+    private int availablePoints;
+    private int frozenPoints;
+    private final long version;
+
+<span class="fc" id="L17">    private ReputationAccount(long userId, int reputation, int availablePoints, int frozenPoints, long version) {</span>
+<span class="fc" id="L18">        this.userId = userId;</span>
+<span class="fc" id="L19">        this.reputation = reputation;</span>
+<span class="fc" id="L20">        this.availablePoints = availablePoints;</span>
+<span class="fc" id="L21">        this.frozenPoints = frozenPoints;</span>
+<span class="fc" id="L22">        this.version = version;</span>
+<span class="fc" id="L23">    }</span>
+
+    /** 新用户开户：声誉从 0 起算，初始积分全部为可用（尚未被任何悬赏冻结）。学生开户积分为 0。 */
+    public static ReputationAccount open(long userId, int initialPoints) {
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">        if (initialPoints &lt; 0) {</span>
+<span class="nc" id="L28">            throw new BusinessRuleException(&quot;REP-1001&quot;, &quot;初始悬赏积分不能为负数&quot;);</span>
+        }
+<span class="fc" id="L30">        return new ReputationAccount(userId, 0, initialPoints, 0, 0L);</span>
+    }
+
+    public static ReputationAccount reconstitute(long userId, int reputation, int availablePoints, int frozenPoints,
+                                                 long version) {
+<span class="nc" id="L35">        return new ReputationAccount(userId, reputation, availablePoints, frozenPoints, version);</span>
+    }
+
+    /** 只允许通过账本流水改变声誉（由应用服务保证先写流水）。这里不做钳位，保证 FF-8 对账恒等。 */
+    public void applyReputation(int delta) {
+<span class="nc" id="L40">        this.reputation += delta;</span>
+<span class="nc" id="L41">    }</span>
+
+    /** 发起悬赏：可用积分转入冻结。可用不足时不冻结任何积分，直接拒绝。 */
+    public void freezePoints(int points) {
+<span class="fc" id="L45">        requirePositive(points);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (availablePoints &lt; points) {</span>
+<span class="fc" id="L47">            throw new BusinessRuleException(&quot;REP-1002&quot;, &quot;可用悬赏积分不足：可用 &quot; + availablePoints + &quot;，需要 &quot; + points);</span>
+        }
+<span class="fc" id="L49">        this.availablePoints -= points;</span>
+<span class="fc" id="L50">        this.frozenPoints += points;</span>
+<span class="fc" id="L51">    }</span>
+
+    /** 悬赏成功发放：冻结积分转出给获奖者（以声誉形式），发起人账户中消失。 */
+    public void spendFrozen(int points) {
+<span class="fc" id="L55">        requirePositive(points);</span>
+<span class="fc" id="L56">        ensureFrozen(points);</span>
+<span class="fc" id="L57">        this.frozenPoints -= points;</span>
+<span class="fc" id="L58">    }</span>
+
+    /** 悬赏到期：冻结积分退回可用。 */
+    public void refundFrozen(int points) {
+<span class="fc" id="L62">        requirePositive(points);</span>
+<span class="fc" id="L63">        ensureFrozen(points);</span>
+<span class="fc" id="L64">        this.frozenPoints -= points;</span>
+<span class="fc" id="L65">        this.availablePoints += points;</span>
+<span class="fc" id="L66">    }</span>
+
+    private void ensureFrozen(int points) {
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (frozenPoints &lt; points) {</span>
+<span class="nc" id="L70">            throw new BusinessRuleException(&quot;REP-1002&quot;, &quot;冻结积分不足：冻结 &quot; + frozenPoints + &quot;，需要 &quot; + points);</span>
+        }
+<span class="fc" id="L72">    }</span>
+
+    private static void requirePositive(int points) {
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        if (points &lt;= 0) {</span>
+<span class="nc" id="L76">            throw new BusinessRuleException(&quot;REP-1001&quot;, &quot;积分必须为正整数&quot;);</span>
+        }
+<span class="fc" id="L78">    }</span>
+
+<span class="nc" id="L80">    public long userId() { return userId; }</span>
+<span class="nc" id="L81">    public int reputation() { return reputation; }</span>
+<span class="fc" id="L82">    public int availablePoints() { return availablePoints; }</span>
+<span class="fc" id="L83">    public int frozenPoints() { return frozenPoints; }</span>
+<span class="nc" id="L84">    public long version() { return version; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
