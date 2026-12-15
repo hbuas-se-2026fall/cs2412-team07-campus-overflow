@@ -1,4 +1,4 @@
-# C · 最终验收差漏清单（2026-12-15）
+﻿# C · 最终验收差漏清单（2026-12-15）
 
 > 对照材料：
 > - 《CampusOverflow 实验部分》Lab1～Lab8，PDF 页 1–15（正文页 48–62）。
@@ -103,7 +103,7 @@
 | 模板 F 演示前检查（模板页 1） | D6 脚本；20 问题/23 标签；三角色登录；125%/390px；离线 Compose | 当前版本已实测 | 需在答辩电脑再跑一次；备用录屏 52 秒 | 现场按 D6 彩排；保留旧演示服务/卷/VHDX |
 | D1 12–16 页 PPT | 无 | 缺证据 | 未制作 | 按模板 A 制作；C 提供测试/部署/演示页素材 |
 | D2 总结报告 15–30 页 | 无 | 缺证据 | 未制作 | 按模板 B 汇总；引用本轮证据 |
-| D3 敏捷过程包 | 有 backlog/Sprint 文字，缺燃尽图/会议记录 | 缺证据 | 无真实 Sprint 记录 | PO/SM 提供；不补造 |
+| D3 敏捷过程包 | `docs/defense/D3-agile/` 已整理 Backlog、31 个任务、34 个 PR 与截图索引 | 部分证据 | 无 Projects 看板、燃尽图和 Sprint 会议纪要 | PO/SM 提供真实记录；不补造 |
 | D5 Git 协作报告 | 无独立报告 | 缺证据 | 未统计贡献/评审 | 从 `git shortlog`/PR 数据生成，注明统计口径 |
 | D8 个人声明 | `docs/defense/D8-individual/...md` 草稿 | 缺证据 | 未签名 | 本人核对后签名/日期 |
 | D9 同伴互评 | 无 | 需外部条件 | 答辩后 24h 内独立提交 | 组员本人提交，C 不代填 |
@@ -144,3 +144,4 @@
 | 前端 healthcheck 用 localhost 失败 | 改为 `127.0.0.1` | web healthy |
 | 容器内 Maven Central 403 | `deploy/maven-settings.xml` 镜像 | 镜像构建成功 |
 | 注册表/页面无 20 问题 | DemoDataSeeder 20 问题；23 标签 | `verify-defense-seed.ps1` PASS |
+
