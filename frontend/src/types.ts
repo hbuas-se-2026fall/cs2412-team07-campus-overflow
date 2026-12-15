@@ -37,3 +37,8 @@ export interface ReputationProfile {
   userId: number; displayName: string; reputation: number; availablePoints?: number; frozenPoints?: number;
   badges: { code: string; name: string; description: string; awardedAt: string }[];
 }
+
+export interface AdminUser {
+  id: number; maskedUsername: string; displayName: string; role: Role; verified: boolean;
+  college?: string; className?: string; createdAt: string;
+}

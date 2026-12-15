@@ -30,16 +30,24 @@ jobs:
         run: mvn -B -f backend/pom.xml test
 
       # 阶段 3：架构适应度函数（ArchUnit：FF-1~FF-6）
+      # 两个必须的开关：
+      # 1) -am：co-bootstrap 依赖各业务模块 jar，干净 runner 上单模块解析不到，必须走 reactor；
+      # 2) -Dsurefire.failIfNoSpecifiedTests=false：带 -am 后上游模块也会执行 test 阶段，
+      #    它们没有 ArchitectureTest，surefire 默认会以“No tests matching pattern”失败。
       - name: 架构约束检查
-        run: mvn -B -f backend/pom.xml test -pl co-bootstrap -Dtest=ArchitectureTest -DfailIfNoTests=false
+        run: mvn -B -f backend/pom.xml test -pl co-bootstrap -am -Dtest=ArchitectureTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false
 
       # 阶段 4：领域层覆盖率门禁（低于阈值直接失败）
       - name: 覆盖率门禁
         run: mvn -B -f backend/pom.xml verify -DskipITs -Djacoco.skip=false
 
       # 阶段 5：集成测试（Testcontainers 拉起真实 MySQL + Redis）
+      # 2026-12 起托管 runner 的 Docker 引擎最低只接受 API 1.40+，而 Testcontainers 1.20.6
+      # 内嵌的 docker-java 客户端默认用 1.32，会以 BadRequest(400) 失败；显式指定 API 版本。
       - name: 集成测试
-        run: mvn -B -f backend/pom.xml verify -Dsurefire.skip=true
+        env:
+          DOCKER_API_VERSION: "1.43"
+        run: mvn -B -f backend/pom.xml verify -Dsurefire.skip=true -Dapi.version=1.43
 
       - name: 归档测试报告
         if: always()

@@ -14,7 +14,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -116,9 +118,11 @@ public class AuthController {
     }
 
     public record RegisterRequest(
-            @NotBlank @Size(min = 4, max = 20) String username,
-            @NotBlank @Size(min = 2, max = 20) String displayName,
-            @NotBlank @Size(max = 100) String email,
+            @NotBlank @Pattern(regexp = "^[A-Za-z0-9]{4,20}$",
+                    message = "学号/工号必须为 4–20 位英文字母或数字") String username,
+            @NotBlank @Size(min = 2, max = 20)
+            @Pattern(regexp = "^[^@\\s]+$", message = "昵称不能包含 @ 或空格") String displayName,
+            @NotBlank @Email(message = "邮箱格式不正确") @Size(max = 100) String email,
             @NotBlank @Size(min = 8, max = 64) String password,
             @Size(max = 50) String college,
             @Size(max = 50) String className) {

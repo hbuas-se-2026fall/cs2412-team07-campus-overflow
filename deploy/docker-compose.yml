@@ -13,14 +13,14 @@ services:
       - --innodb-ft-enable-stopword=0      # 避免 ngram 词元因包含停用词被丢弃
       - --default-time-zone=+00:00         # 全库统一 UTC
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pwd}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: campus_overflow
       MYSQL_USER: campus
-      MYSQL_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
     ports: ["${MYSQL_HOST_PORT:-3306}:3306"]
     volumes: ["mysql-data:/var/lib/mysql"]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-root_dev_pwd}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -46,9 +46,10 @@ services:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES:-prod,demo}   # demo 会写入演示数据，正式使用时去掉
       DB_HOST: mysql
       DB_USER: campus
-      DB_PASSWORD: ${DB_PASSWORD:-campus_dev_pwd}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       REDIS_HOST: redis
-      CO_FIELD_KEY: ${CO_FIELD_KEY:-GB7LwwDgcWpslCMsYtIkTbDrzER+IbjJwhtSu7LPz1I=}
+      CO_FIELD_KEY: ${CO_FIELD_KEY:?set CO_FIELD_KEY}
+      CO_DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD}
       COOKIE_SECURE: "false"                                   # 通过 HTTPS 发布时改为 true
       TZ: UTC
     depends_on:
@@ -70,7 +71,7 @@ services:
       backend: { condition: service_healthy }
     ports: ["${WEB_HOST_PORT:-80}:8080"]
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
       interval: 10s
       timeout: 5s
       retries: 20
@@ -91,7 +92,7 @@ services:
     container_name: ${GRAFANA_CONTAINER_NAME:-co-grafana}
     profiles: ["observability"]
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD}
     depends_on: [prometheus]
     ports: ["${GRAFANA_HOST_PORT:-3000}:3000"]
     volumes:

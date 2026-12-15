@@ -119,7 +119,8 @@ server:
   servlet:
     session:
       cookie:
-        secure: true
+        # 生产默认要求 HTTPS；仅本机隔离演示可显式设置 COOKIE_SECURE=false。
+        secure: ${COOKIE_SECURE:true}
 springdoc:
   swagger-ui:
     enabled: false                 # 生产环境关闭在线文档

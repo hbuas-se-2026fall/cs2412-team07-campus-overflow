@@ -1,10 +1,16 @@
 import type {
-  LeaderboardEntry, Me, Notification, Page, QuestionDetail, QuestionSummary, ReputationProfile, SearchResult,
+  AdminUser, LeaderboardEntry, Me, Notification, Page, QuestionDetail, QuestionSummary, ReputationProfile, Role,
+  SearchResult,
 } from './types';
 
 /** 后端以 RFC 9457 Problem Details 返回错误，这里统一转成带业务码的异常。 */
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly fieldErrors: Record<string, string> = {},
+  ) {
     super(message);
   }
 }
@@ -31,9 +37,26 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   });
   if (res.status === 204) return undefined as T;
   const text = await res.text();
-  const data = text ? JSON.parse(text) : undefined;
+  let data: Record<string, unknown> | undefined;
+  try {
+    data = text ? JSON.parse(text) as Record<string, unknown> : undefined;
+  } catch {
+    data = undefined;
+  }
   if (!res.ok) {
-    throw new ApiError(res.status, data?.code ?? 'SYS-000', data?.detail ?? '请求失败');
+    const errors = Array.isArray(data?.errors) ? data.errors : [];
+    const fieldErrors = Object.fromEntries(errors.flatMap((item) => {
+      if (!item || typeof item !== 'object') return [];
+      const field = Reflect.get(item, 'field');
+      const message = Reflect.get(item, 'message');
+      return typeof field === 'string' && typeof message === 'string' ? [[field, message]] : [];
+    }));
+    throw new ApiError(
+      res.status,
+      typeof data?.code === 'string' ? data.code : 'SYS-000',
+      typeof data?.detail === 'string' ? data.detail : `请求失败（HTTP ${res.status}）`,
+      fieldErrors,
+    );
   }
   return data as T;
 }
@@ -52,12 +75,15 @@ export const api = {
   question: (id: number) => get<QuestionDetail>(`/v1/questions/${id}`),
   ask: (body: { courseId?: number; title: string; body: string; tags: string[] }) =>
     request<{ id: number }>('POST', '/v1/questions', body),
+  editQuestion: (id: number, body: { courseId?: number; title: string; body: string; tags: string[] }) =>
+    request<void>('PUT', `/v1/questions/${id}`, body),
   deleteQuestion: (id: number) => request<void>('DELETE', `/v1/questions/${id}`),
   answer: (questionId: number, body: string) =>
     request<{ id: number }>('POST', `/v1/questions/${questionId}/answers`, { body }),
   accept: (questionId: number, answerId: number) =>
     request<void>('PUT', `/v1/questions/${questionId}/accepted-answer`, { answerId }),
   endorse: (answerId: number) => request<void>('POST', `/v1/answers/${answerId}/endorsement`, {}),
+  deleteAnswer: (answerId: number) => request<void>('DELETE', `/v1/answers/${answerId}`),
   vote: (targetType: 'QUESTION' | 'ANSWER', targetId: number, value: number) =>
     request<{ myVote: number; scoreDelta: number }>('PUT', '/v1/votes', { targetType, targetId, value }),
   comment: (targetType: 'QUESTION' | 'ANSWER', targetId: number, body: string, parentId?: number) =>
@@ -83,4 +109,10 @@ export const api = {
   unreadCount: () => get<{ count: number }>('/v1/notifications/unread-count'),
   readNotification: (id: number) => request<void>('POST', `/v1/notifications/${id}/read`),
   readAll: () => request<{ updated: number }>('POST', '/v1/notifications/read-all', {}),
+
+  adminUnverified: () => get<Page<AdminUser>>('/v1/admin/users?verified=false&size=100'),
+  verifyUser: (userId: number) => request<void>('POST', `/v1/admin/users/${userId}/verify`),
+  createStaff: (body: {
+    username: string; displayName: string; email: string; password: string; role: Role; college?: string;
+  }) => request<{ id: number }>('POST', '/v1/admin/users', body),
 };
