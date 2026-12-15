@@ -1,0 +1,19 @@
+﻿{
+    "frontend":  {
+                     "detail":  "run 49528230011",
+                     "status":  "success"
+                 },
+    "backend":  {
+                    "detail":  "run 49528230011",
+                    "status":  "success"
+                },
+    "run":  "49528230011",
+    "checkedAt":  "2026-12-15T19:37:46.6915070+08:00",
+    "runUrl":  "https://github.com/hbuas-se-2026fall/cs2412-team07-campus-overflow/actions/runs/49528230011",
+    "images":  {
+                   "detail":  "job 152486850934, completed 2026-12-15T11:34:27Z",
+                   "status":  "success"
+               },
+    "pr":  12,
+    "mainSha":  "24bafe1d8d18c70ccefee173b7998244684681eb"
+}

@@ -1,0 +1,6 @@
+﻿1	202609010001	platform init	1
+2	202609010100	identity init	1
+3	202609010101	course application	1
+4	202609010200	qa init	1
+5	202609010300	reputation init	1
+6	202609010400	discovery init	1

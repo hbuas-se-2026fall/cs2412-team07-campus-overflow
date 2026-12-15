@@ -1,0 +1,67 @@
+﻿{
+    "runId":  "1215192557",
+    "timestamp":  "2026-12-15T19:26:00.8637190+08:00",
+    "baseUrl":  "http://127.0.0.1:8090",
+    "status":  "PASS",
+    "questionId":  21,
+    "acceptedAnswerId":  3,
+    "removedAnswerId":  4,
+    "results":  [
+                    {
+                        "step":  "应用健康检查",
+                        "result":  "PASS",
+                        "detail":  "UP"
+                    },
+                    {
+                        "step":  "注册与三角色登录",
+                        "result":  "PASS",
+                        "detail":  "学生 A、学生 B 注册登录，管理员登录；密码未记录"
+                    },
+                    {
+                        "step":  "带标签发布问题",
+                        "result":  "PASS",
+                        "detail":  "questionId=21"
+                    },
+                    {
+                        "step":  "学生 B 回答",
+                        "result":  "PASS",
+                        "detail":  "answerIds=3,4"
+                    },
+                    {
+                        "step":  "投赞成票并采纳",
+                        "result":  "PASS",
+                        "detail":  "acceptedAnswerId=3"
+                    },
+                    {
+                        "step":  "学生 B 越权编辑学生 A 问题",
+                        "result":  "PASS",
+                        "detail":  "服务端返回 HTTP 403"
+                    },
+                    {
+                        "step":  "中文搜索投影",
+                        "result":  "PASS",
+                        "detail":  "命中 questionId=21"
+                    },
+                    {
+                        "step":  "声誉结算",
+                        "result":  "PASS",
+                        "detail":  "studentB reputation=25"
+                    },
+                    {
+                        "step":  "通知投影",
+                        "result":  "PASS",
+                        "detail":  "ANSWER_ACCEPTED notificationId=13，已标为已读"
+                    },
+                    {
+                        "step":  "管理员下架回答与 HTML 安全",
+                        "result":  "PASS",
+                        "detail":  "第二条回答不可见；第一条已采纳回答保留；script 未渲染"
+                    },
+                    {
+                        "step":  "排行榜",
+                        "result":  "PASS",
+                        "detail":  "学生 B 已出现"
+                    }
+                ],
+    "note":  "测试账号与问题位于隔离验收数据库；未记录任何密码。"
+}

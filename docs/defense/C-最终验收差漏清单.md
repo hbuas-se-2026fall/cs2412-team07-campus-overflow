@@ -6,18 +6,17 @@
 > - 《CampusOverflow 团队项目答辩资料模板》D1–D9 与模板 F 检查清单。
 >
 > 状态只用五种：**当前版本已实测 / 仅有历史证据 / 缺功能 / 缺证据 / 需外部条件**。
-> “已实现”“已实测”“已合入”“已部署”不互相替代；本表以当前工作树 + 隔离 Compose 实测为准，
-> 候选提交 SHA 见最终回复与最终 PR。
+> “已实现”“已实测”“已合入”“已部署”不互相替代；本表以 main@24bafe1 的隔离 Compose 实测为准。
 
 ## A. 仓库、PR、标签与流水线
 
 | 要求/页码 | 现有证据 | 状态 | 差漏 | 补齐动作 |
 | --- | --- | --- | --- | --- |
-| 正式仓库、origin、main（V3 7.1，PDF 41–45） | `origin=https://github.com/hbuas-se-2026fall/cs2412-team07-campus-overflow`；main `9a6e95d`；PR #10 已合并 | 当前版本已实测 | 无 | 保持 main 不直推 |
-| PR #2/#6/#11（历史交付/预验收） | #2 `docs(c): 更新最终集成核验...`、#6 `补齐交付图表...`、#11 `记录三方集成预验收...`，均 OPEN | 仅有历史证据 | 未合并、基线旧；部分内容已被本轮覆盖 | 不重复开同类 PR；在最终 PR 说明复用/替代关系，必要时关闭 |
-| 部署 Draft #12（V3 8.4） | #12 已 **Ready for review**，head `caa5f44`，8 commits；内容含非 root 镜像、监控、隔离 Compose 与最终验收 | 当前版本已实测 | 未合并；Dockerfile jar 路径与 web healthcheck 曾缺陷，已修复并通过 CI | 由团队按评审流程合并；不自动合并 |
-| v1.0-final 标签（模板 D7；V3 9.4） | `git ls-remote --tags` 无标签 | 缺证据 | 无标签；候选代码 `31c7cf3`，PR 验证 head `caa5f44` | 合并 main 且 CI 绿后由团队打标；不移动/伪造标签 |
-| 最新 Actions（V3 8.1/9.1） | PR #12 run [49522366995](https://github.com/hbuas-se-2026fall/cs2412-team07-campus-overflow/actions/runs/49522366995)：后端/前端 success，镜像 skipped（PR） | 当前版本已实测 | 镜像 Job 只在 push main 构建；main 尚未合入 | 合并后确认 images/smoke；最终以新 main run 为准 |
+| 正式仓库、origin、main（V3 7.1，PDF 41–45） | 正式仓库 main 已合入 PR #12：`24bafe1d8d18c70ccefee173b7998244684681eb`；PR #10 也已合并 | 当前版本已实测 | 无 | 保持 main 不直推 |
+| PR #2/#6/#11（历史交付/预验收） | #2 只改 `docs/c/交付材料清单.md`（+93 行），#11 只改 `docs/c/阶段9-联调准备.md`（+101 行），均 OPEN、未合入 main；#6 的 assets/scripts 全部未在 main（见 L 节） | 仅有历史证据 | 三个 PR 的增量材料未进 main；#6 交付图表/最终脚本缺失 | 不整支合并旧基线；按需把 #2/#11 文本与 #6 assets/scripts 迁到 docs 分支，避免覆盖新文档 |
+| PR #12（部署 + 最终验收） | **已合并** 2026-12-15 11:20:42 UTC，merge commit `24bafe1...` | 当前版本已实测 | 无（已合入） | 不再新开部署 PR |
+| v1.0-final 标签（模板 D7；V3 9.4） | `git ls-remote --tags origin` 无输出，远端无标签 | 缺证据 | 无标签；待确认的验收 main 为 `24bafe1...` | 由本人确认后执行 D7 1.2 的 tag/push 命令；已有则只核对不覆盖 |
+| main Actions（V3 8.1/9.1） | main run [49528230011](https://github.com/hbuas-se-2026fall/cs2412-team07-campus-overflow/actions/runs/49528230011)：后端 success、前端 success、镜像 success（11:34:27 UTC 完成） | 当前版本已实测 | 无 | 以 main run 的 job 结果为准 |
 
 ## B. Lab1 团队组建与协作工具链（PDF 页 1–3 / 正文 48–50）
 
@@ -60,16 +59,16 @@
 
 | 要求/页码 | 现有证据 | 状态 | 差漏 | 补齐动作 |
 | --- | --- | --- | --- | --- |
-| `pnpm dev` 首页可访问 | Vite 开发服务 5173 实际启动；生产 Nginx 8089 首页 200 | 当前版本已实测 | 实际使用 npm，不是 pnpm | 说明技术差异；如需严格 pnpm，用 corepack 复跑 |
+| `pnpm dev` 首页可访问 | Vite 开发服务 5173 实际启动；生产 Nginx 8090 首页 200；8089 为彩排环境 | 当前版本已实测 | 实际使用 npm，不是 pnpm | 说明技术差异；如需严格 pnpm，用 corepack 复跑 |
 | `pnpm lint`/`typecheck` 全绿 | `npm run lint`、`npm run typecheck` 0 error；`npm run build` 成功 | 当前版本已实测 | 命令是 npm，不是 pnpm | 答辩时如实说明；不以 pnpm 名义写结果 |
 | pre-commit 拦截 | `.husky/pre-commit` 执行 lint+typecheck；本轮本机执行通过 | 当前版本已实测 | 未提交一次不合规样例验证“拦截” | 可选：临时制造 lint 错误验证 hook 后恢复；不要提交坏代码 |
-| 提问→列表→详情 E2E 30 秒录屏 | 本轮 UI 录制 52 秒，含更多链路 | 当前版本已实测 | 超过 30 秒；独立 30 秒片段未剪 | 从录屏裁 29 秒提问→详情片段，或现场演示 |
+| 提问→列表→详情 E2E 30 秒录屏 | `C:\Users\思源\Desktop\CampusOverflow-Lab5-提问链路-30s.mp4`（13.48 秒，H.264）与 52 秒备用总录屏 | 当前版本已实测 | 无 | 保留两个文件；答辩前用播放器确认可播放 |
 
 ## G. Lab6 核心特性与 Sprint Review（PDF 页 10–11 / 正文 57–58）
 
 | 要求/页码 | 现有证据 | 状态 | 差漏 | 补齐动作 |
 | --- | --- | --- | --- | --- |
-| Sprint 3 增量在 main 可演示 | 当前分支基于 main + 部署/最终验收；功能在隔离环境实测 | 当前版本已实测 | 尚未合入 main；PR 待建/更新 | 最终 PR 合入后复跑并更新证据 |
+| Sprint 3 增量在 main 可演示 | main@24bafe1 已合并 PR #12；隔离环境实测 | 当前版本已实测 | Sprint Review 会议录像仍缺 | 现场按 D6 演示；会议证据由团队提供 |
 | Sprint Review 演示视频/现场录屏 | 本轮录屏 `C:\Users\思源\Desktop\CampusOverflow答辩备用录屏.mp4`（52 秒） | 当前版本已实测 | 不是 Sprint Review 会议录像；无讲解音频 | 答辩前现场彩排；会议录像需团队实际举行后提供 |
 | `docs/retro/sprint-3.md` 回顾纪要 | 未见真实回顾纪要 | 缺证据 | 不能补造会议 | SM/PO 在真实回顾后提交；C 可整理模板 |
 | 本 Sprint 关键 ADR | `docs/adr/001–008` 真实存在；本轮新增 `009-最终验收环境与镜像修复.md` | 当前版本已实测 | 无 | 答辩时讲清 009 的取舍；不冒充历史 ADR |
@@ -87,7 +86,7 @@
 
 | 要求/页码 | 现有证据 | 状态 | 差漏 | 补齐动作 |
 | --- | --- | --- | --- | --- |
-| 可访问线上 URL | 仅本机 `http://127.0.0.1:8089` | 需外部条件 | 无校园网/公网域名、无服务器 | 教师/运维提供域名+部署权限；本地地址不得写成线上 |
+| 可访问线上 URL | 仅本机 `http://127.0.0.1:8090`（正式）/8089（彩排） | 需外部条件 | 无校园网/公网域名、无服务器 | 教师/运维提供域名+部署权限；本地地址不得写成线上 |
 | CI/CD build/test/镜像/部署/Smoke | CI 有 backend/frontend/images；无 registry push、SSH 部署 Job | 仅有历史证据 | 缺自动部署与 smoke；镜像 Job 只在 push main | 在最终 PR 补 deploy job（需 Secrets/服务器）；无权限则明确外部依赖 |
 | Docker 多阶段、非 root、compose 健康检查 | 后端/前端镜像构建；非 root；6 服务 Compose；本轮修复 jar 路径与 web healthcheck | 当前版本已实测 | 旧 compose 未含自动部署；镜像未推 registry | 保留实测日志；registry/部署需外部 |
 | Grafana 5 指标 + ≥1 告警 | Prometheus target up；3 条规则 loaded；Grafana Dashboard 5 面板；`co_outbox_*` 有值 | 当前版本已实测 | 无长期真实流量；告警未实际触发 | 现场制造 5xx/延迟演示告警，或说明规则已加载未触发 |
@@ -108,6 +107,30 @@
 | D5 Git 协作报告 | 无独立报告 | 缺证据 | 未统计贡献/评审 | 从 `git shortlog`/PR 数据生成，注明统计口径 |
 | D8 个人声明 | `docs/defense/D8-individual/...md` 草稿 | 缺证据 | 未签名 | 本人核对后签名/日期 |
 | D9 同伴互评 | 无 | 需外部条件 | 答辩后 24h 内独立提交 | 组员本人提交，C 不代填 |
+
+## L. 最终发布验收（main@24bafe1）
+
+| 项目 | 结果 | 状态 |
+| --- | --- | --- |
+| PR #12 合并 | 2026-12-15 11:20:42 UTC，merge commit `24bafe1d8d18c70ccefee173b7998244684681eb` | 当前版本已合入 main |
+| main 后端 CI | run 49528230011，job 152485313569 **success** | 当前版本已实测 |
+| main 前端 CI | 同 run，job 152485313111 **success** | 当前版本已实测 |
+| main 镜像 CI | 同 run，job 152486850934 **success**（11:34:27 UTC） | 当前版本已实测 |
+| 独立 Compose | `co-final-20261215`，8090/8182/3319/6393/9192/3102，六服务 healthy | 当前版本已实测 |
+| Flyway | 6 个迁移全部 success，到 `202609010400` | 当前版本已实测 |
+| 正式种子 | 20 问题、23 标签、A/B/admin 三角色登录 PASS | 当前版本已实测 |
+| 正式库学号保护 | `2024180111` 0 条 | 当前版本已实测 |
+| main 一键 E2E | 11/11 PASS（8090） | 当前版本已实测 |
+| 管理员下架 | 第二条不可见，已采纳第一条保留 | 当前版本已实测 |
+| 断网演练 | 浏览器阻断非 localhost 请求后，登录/列表/详情 PASS；外部请求被阻断 | 当前版本已实测（浏览器级，物理拔网待现场） |
+| 彩排环境保留 | `co-verify-20261215`（8089）数据库/卷仍在，未删除 | 当前版本已实测 |
+| v1.0-final | 远端无标签；建议指向 `24bafe1...` | 需本人确认后创建 |
+
+#2/#6/#11 材料核对：
+
+- #2：仅 `docs/c/交付材料清单.md` +93 行，目标文件在 main 存在但 PR 内容未合入；可在 docs 分支按需迁移，不整支合并。
+- #11：仅 `docs/c/阶段9-联调准备.md` +101 行，同上。
+- #6：`docs/backlog/assets/*`、`docs/ddd/assets/*`、`docs/evidence/README.md`、`docs/evidence/reviews/verified-reviews.md`、`docs/quality/*`、`docs/team/main-protection-plan.md`、`scripts/final/*` 均**不在 main**；main 已有本轮更新的 D 系列文档、故事地图/上下文图和验证脚本，不重复合并旧 PR。需要时可单独迁 `scripts/final/*`，但它引用旧 lint 状态，不能直接当成本轮已通过。
 
 ## K. 本轮已关闭的差漏（避免重复修）
 
