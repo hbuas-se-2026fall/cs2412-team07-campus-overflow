@@ -12,7 +12,8 @@
 | [D3-agile/](D3-agile/) | Product Backlog、Sprint 1–4 任务追溯、GitHub PR/Issue 截图、燃尽图与会议缺项 | 已整理；看板/燃尽/会议缺项 |
 | [D4-测试报告.md](D4-测试报告.md) | 单元/集成/E2E、覆盖率、前端检查、压测、CI 记录 | 已回填本轮实测；IT 本机环境限制已注明 |
 | [C-最终验收差漏清单.md](C-最终验收差漏清单.md) | Lab1～Lab8 与 V3 指导书逐项对照、证据、差漏 | 已完成 |
-| [D8-individual/2024180111-伍思源-个人贡献声明.md](D8-individual/2024180111-伍思源-个人贡献声明.md) | D8 个人贡献声明草稿 | 待本人签名 |
+| [D8-individual/2024180111-伍思源-个人贡献声明.pdf](D8-individual/2024180111-伍思源-个人贡献声明.pdf) | D8 个人贡献声明（Product Owner） | 已生成；待本人手写签名 |
+| [D8-individual/2024180111-伍思源-个人贡献声明.docx](D8-individual/2024180111-伍思源-个人贡献声明.docx) | D8 个人贡献声明可编辑源文件 | 源文件 |
 | [../backlog/stories/](../backlog/stories/) | 9 份 Gherkin 验收场景 | 已补 |
 | [../backlog/user-story-map.png](../backlog/user-story-map.png) | 用户故事地图图像 | 已生成 |
 | [../ddd/context-map.png](../ddd/context-map.png) | 上下文映射图像 | 已生成 |
@@ -25,4 +26,5 @@
 - SonarQube 服务端 Dashboard：需要课程/团队提供 SonarQube 实例与令牌。
 - 校园网线上域名/服务器：由教师或课程运维提供；本地 Compose 只能证明可部署，不等于已上线。
 - D8 个人签字、同伴互评：由本人/组员在答辩后 24 小时内独立提交。
+
 
