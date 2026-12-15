@@ -221,11 +221,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!--
-                      JDK 21 在部分 Windows 环境禁止 Mockito 自附加 agent；显式以 -javaagent
-                      加载 Mockito 可避免测试 JVM 初始化失败。@{argLine} 保留 JaCoCo 注入。
-                    -->
-                    <argLine>@{argLine} -javaagent:${settings.localRepository}/org/mockito/mockito-core/5.14.2/mockito-core-5.14.2.jar</argLine>
                     <!-- 父 POM 被 -am 带入时，没有匹配测试的模块不应失败。 -->
                     <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
                 </configuration>
