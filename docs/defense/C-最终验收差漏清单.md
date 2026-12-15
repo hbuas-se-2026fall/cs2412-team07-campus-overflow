@@ -15,9 +15,9 @@
 | --- | --- | --- | --- | --- |
 | 正式仓库、origin、main（V3 7.1，PDF 41–45） | `origin=https://github.com/hbuas-se-2026fall/cs2412-team07-campus-overflow`；main `9a6e95d`；PR #10 已合并 | 当前版本已实测 | 无 | 保持 main 不直推 |
 | PR #2/#6/#11（历史交付/预验收） | #2 `docs(c): 更新最终集成核验...`、#6 `补齐交付图表...`、#11 `记录三方集成预验收...`，均 OPEN | 仅有历史证据 | 未合并、基线旧；部分内容已被本轮覆盖 | 不重复开同类 PR；在最终 PR 说明复用/替代关系，必要时关闭 |
-| 部署 Draft #12（V3 8.4） | #12 为 DRAFT，head `33c7beb`；内容：非 root 镜像、监控、隔离 Compose | 仅有历史证据 | 未合并；Dockerfile jar 路径与 web healthcheck 有实际缺陷 | 本轮已修复并实测；随最终 PR 更新/转正 |
-| v1.0-final 标签（模板 D7；V3 9.4） | `git ls-remote --tags` 无标签 | 缺证据 | 无标签；main 尚无最终候选 | 候选提交通过 PR/CI 后由团队按发布流程打标；不移动/伪造标签 |
-| 最新 Actions（V3 8.1/9.1） | main 最新 run `49279511336` success（PR #10 合并） | 当前版本已实测 | 本轮新提交尚未产生 run | 推送分支/PR 后核对新 run；最终以新 SHA 为准 |
+| 部署 Draft #12（V3 8.4） | #12 已 **Ready for review**，head `caa5f44`，8 commits；内容含非 root 镜像、监控、隔离 Compose 与最终验收 | 当前版本已实测 | 未合并；Dockerfile jar 路径与 web healthcheck 曾缺陷，已修复并通过 CI | 由团队按评审流程合并；不自动合并 |
+| v1.0-final 标签（模板 D7；V3 9.4） | `git ls-remote --tags` 无标签 | 缺证据 | 无标签；候选代码 `31c7cf3`，PR 验证 head `caa5f44` | 合并 main 且 CI 绿后由团队打标；不移动/伪造标签 |
+| 最新 Actions（V3 8.1/9.1） | PR #12 run [49522366995](https://github.com/hbuas-se-2026fall/cs2412-team07-campus-overflow/actions/runs/49522366995)：后端/前端 success，镜像 skipped（PR） | 当前版本已实测 | 镜像 Job 只在 push main 构建；main 尚未合入 | 合并后确认 images/smoke；最终以新 main run 为准 |
 
 ## B. Lab1 团队组建与协作工具链（PDF 页 1–3 / 正文 48–50）
 
@@ -79,7 +79,7 @@
 | 要求/页码 | 现有证据 | 状态 | 差漏 | 补齐动作 |
 | --- | --- | --- | --- | --- |
 | 单元测试覆盖率 >70%、核心聚合 90%+ | 四域 80.79/86.64/72.29/90.91%；门禁 `All coverage checks have been met` | 当前版本已实测 | 核心聚合单独 90% 未逐类统计 | 从 JaCoCo 按类导出核心聚合；不足则补测 |
-| ≥1 契约测试 + 1 E2E | HTTP E2E、UI E2E、`CampusOverflowFlowIT`（CI/Testcontainers） | 当前版本已实测 | 本机 Testcontainers IT 受 Mockito 环境限制；契约测试未单列 | CI 跑 IT；补 1 条契约测试或明确 API 契约测试落点 |
+| ≥1 契约测试 + 1 E2E | HTTP E2E、UI E2E；CI 后端 job 已跑 `CampusOverflowFlowIT`（Testcontainers） | 当前版本已实测 | 契约测试未单列 | CI 已覆盖 E2E；补 1 条契约测试或说明 API 契约测试落点 |
 | SonarQube + Checkstyle CI 门禁 | 未见 SonarQube 实例/Dashboard；无 Checkstyle 配置 | 需外部条件 | 缺服务端与令牌；当前 CI 未接 | 团队/教师提供 SonarQube；本地可先加 Checkstyle，不伪造 Dashboard |
 | ≥4 份高质量 PR 评审 + 清单 | 历史 PR 有评审记录但未本轮核对 4 份；无 `review-checklist.md` | 缺证据 | 评审数量/实质意见未证明 | 每人选非本人 PR 深评 ≥5 条；C 整理清单；截图/链接归档 |
 
