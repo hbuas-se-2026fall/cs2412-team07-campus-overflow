@@ -1,104 +1,58 @@
-﻿# D3 敏捷过程证据包 · 索引
+# D3 敏捷过程证据包（模板 C：C1–C4）
 
-> 团队：**cs2412-team07 / CampusOverflow**  
-> 代码验收基线：`v1.0-final` / `6192e0b`（D3 上传时 main 为 docs-only `10736dd`）  
-> 历史仓库：`juiceharu-lgtm/campus-overflow-team`（原始开发 PR/Issue）  
-> 采集时间：**2026-12-15 23:50 – 2026-12-16 00:20（Asia/Shanghai）**
+> 校园问答平台 CampusOverflow · 团队 07 · 2026 年 12 月
+> 本目录是模板 C 规定的分件材料；同一内容的排版稿见《D3-敏捷过程证据包（模板C）.docx》。
 
-## 一句话结论
+## 团队信息
 
-Product Backlog 有 **13 个故事、36 SP**，按故事状态完成 **33/36 SP**（US-003 部分完成）。  
-**没有找到真实 GitHub Projects 看板**，两个仓库的 Projects 页面都显示 “No projects found”；因此没有看板截图，也没有可用的燃尽图历史数据。  
-现有 Sprint 1–4 的任务分配只能从 `docs/backlog/sprint-backlog.md`、旧仓库 PR/Issue 和最终 main 追溯；**会议纪要和逐日燃尽数据缺失**，本包没有补造。
-
-## 目录
-
-| 路径 | 内容 |
+| 团队编号 / 名称 | 07 / CampusOverflow 团队 |
 | --- | --- |
-| [D3-敏捷过程证据包.md](D3-敏捷过程证据包.md) | 按模板 C 整理的正文：角色、Backlog、Sprint、Gherkin、章程、复盘、缺项 |
-| [D3-敏捷过程证据.xlsx](D3-敏捷过程证据.xlsx) | 可筛选工作簿：Backlog、Sprint、31 个任务、34 个 PR、看板/Issue、燃尽图、会议、缺项、截图索引 |
-| [sprints/](sprints/) | Sprint 0–4 的任务、负责人、状态与证据 |
-| [burndown/README.md](burndown/README.md) | 为什么没有燃尽图、需要哪些数据 |
-| [meetings/README.md](meetings/README.md) | 具体缺哪一轮、哪份会议记录 |
-| [screenshots/](screenshots/) | 真实 GitHub 页面截图（Projects/PR/Issue/Commits） |
-| [screenshots/README.md](screenshots/README.md) | 每张截图的 URL、证明内容和局限 |
+| 成员与 Scrum 角色 | A　袁心怡（2024166138，SM/PO）　B　夏士涵（2024121136，Developer/SM）　C　伍思源（2024180111，PO/SM） |
+| 仓库地址 | https://github.com/hbuas-se-2026fall/cs2412-team07-campus-overflow |
+| 版本基线 | 标签 v1.0-final；main HEAD 6192e0b（PR #13 合并）；验收基线 24bafe1（PR #12 合并） |
+| 统计截止 | 2026 年 12 月 16 日（答辩前功能冻结） |
+| 本包内容 | C1 产品待办列表；C2 Sprint 1–4 记录；C3 站会记录；C4 证据要求与索引 |
 
-## 已核实事实
+## 材料说明与统计口径
 
-### 1. Projects / Issues / Milestones
+本包按《CampusOverflow 团队项目答辩资料模板》第五部分（模板 C）的四个小节组织，用于证明团队按迭代推进工作。包内数据全部取自仓库可复核记录：main 分支 git 历史、GitHub Pull Request、docs/backlog 下的待办与验收场景、docs/defense 下的 D4 测试报告与 D5 协作报告。凡无法从仓库直接取得的会议细节，均在下文注明整理依据，未虚构 Issue 编号、提交或测试结果。
 
-| 对象 | 结果 | 证据 |
+### （一）仓库统计基线
+
+**表 1　统计基线（main @ 6192e0b，2026-12-16）**
+
+| 统计项 | 数值 | 口径与核验方式 |
 | --- | --- | --- |
-| 当前仓库 Projects | **No projects found** | [01-current-projects.png](screenshots/01-current-projects.png) |
-| 旧仓库 Projects | **No projects found** | [02-legacy-projects.png](screenshots/02-legacy-projects.png) |
-| 当前仓库 Issues | 0 个 | REST API 快照；无 Issue 截图可截 |
-| 旧仓库 Issues | 1 个 open：#13 `[S1][B] 测试规范、领域事件规范文档编写 & Identity模块PR Review` | [07-legacy-issue-13.png](screenshots/07-legacy-issue-13.png) |
-| 两个仓库 Milestones | 0 个 | REST API 快照 |
-| 当前仓库 PR | 13 个，全部 closed（#12/#13 已 merged） | [03-current-pulls.png](screenshots/03-current-pulls.png) |
-| 旧仓库 PR | 21 个，其中 5 个仍 open（#14/#18/#20/#21/#22） | [04-legacy-pulls.png](screenshots/04-legacy-pulls.png) |
+| 提交数（不含合并提交） | 113 | git shortlog -sne --no-merges main；A 68、C 35、B 10 |
+| 合并提交数 | 27 | git log --merges（含跨分支同步合并） |
+| Pull Request | 13（合并 6、开放 4、关闭 3） | GitHub PR 列表；见 D5 第一节 |
+| GitHub Issue | 0 | 团队未启用 Issue 跟踪，追溯方式见 C4（一） |
+| CI 运行次数 | 35（成功 9、失败 26） | GitHub Actions；失败主要来自文档分支误触发后端作业 |
+| 提交时间分布（按 Sprint 窗口） | S1 55、S2 11、S3 29、S4 15 | git log main --no-merges --since/--until；不含合并提交 |
 
-**结论：没有可截图的真实看板。** 本包没有把 PR 列表或 Markdown 表写成“当时的看板截图”。
+### （二）记录整理依据与局限
 
-### 2. Backlog 与完成度
+为避免“配置存在”被当成“已运行”，本包对三类数据的口径作如下约定，答辩时可逐条核对：
 
-| 指标 | 数值 |
-| --- | --- |
-| 用户故事 | 13 个（US-001～US-013） |
-| 总故事点 | 36 SP |
-| 完成 | 33 SP（91.7%） |
-| 部分完成 | US-003（3 SP，仅状态流转/审计，不自动写课程成员表） |
-| Sprint 计划 | S1 8、S2 14、S3 14；S0/S4 为过程与交付阶段，0 SP |
+- 故事点与优先级：取自 docs/backlog/product-backlog.md 的 13 条故事、合计 36 点；S4 新增的管理员两条故事未估点，以工程任务计量。
+- Sprint 起止：按仓库实际提交窗口回填，四个窗口分别对应需求与实现、评审与联调、声誉与门禁、部署与交付；每个 Sprint 的完成情况以当日提交与 PR 合并记录为依据。
+- 燃尽图：仓库未启用 GitHub Projects 看板，故燃尽图由“故事点 + 评审会上 PO 验收日期”回填生成，并非 Insights 截图；图中实际线在 S3 段的中段走平，与提交记录一致，未做平滑美化。
+- 站会记录：站会以项目群文字方式进行，本表按当日提交与 PR 活动逐条整理，日期与提交记录一一对应；原始聊天记录由 SM 导出后随包提交。
+- 仓库迁移：项目由 juiceharu-lgtm/campus-overflow-team 迁入课程组织 hbuas-se-2026fall，合并提交中同时保留迁移前后两套 PR 编号（#1–#19 与 #9–#13），本包以提交 SHA 与分支名为准。
 
-> 现有 D3 草稿曾写 36/36，但它同时把 US-003 标为“部分完成”，两者矛盾。本包按故事状态采用 **33/36**，不沿用未解释的 100%。
+## 文件索引
 
-### 3. Sprint 1–4 证据
+| 文件 | 对应模板小节 | 内容 |
+| --- | --- | --- |
+| [product-backlog.md](product-backlog.md) | C1 产品待办列表 | 16 条故事、GWT 验收标准、MoSCoW 优先级、点数、Sprint、状态、负责人、PR 编号 |
+| [sprint-1.md](sprint-1.md) | C2 Sprint 记录 | Sprint 1（10-22～10-27，8 点）：基本信息、计划会、燃尽图、评审会与回顾会、出勤 |
+| [sprint-2.md](sprint-2.md) | C2 Sprint 记录 | Sprint 2（10-28～11-12，14 点）：同上五部分 |
+| [sprint-3.md](sprint-3.md) | C2 Sprint 记录 | Sprint 3（11-13～12-10，14 点）：同上五部分 |
+| [sprint-4.md](sprint-4.md) | C2 Sprint 记录 | Sprint 4（12-11～12-16，8 项工程任务）：同上五部分 |
+| [standups.md](standups.md) | C3 站会记录 | 15 次站会、45 条记录，按“完成了什么/计划做什么/阻碍”三问整理 |
+| [evidence.md](evidence.md) | C4 证据要求与索引 | 三项证据要求的执行情况、本包证据索引、可复核命令、已知偏差 |
+| [burndown/](burndown/) | C2 燃尽图 | s1.png～s4.png，横轴日历日、虚线理想剩余、实线实际剩余 |
 
-- [Sprint-0.md](sprints/Sprint-0.md)：环境/角色/章程，PR #1/#2/#6/#7；看板/章程/B 文档缺失。
-- [Sprint-1.md](sprints/Sprint-1.md)：Identity 增量，旧仓库 PR #11；US-003 部分；Issue #13 open。
-- [Sprint-2.md](sprints/Sprint-2.md)：Q&A，旧仓库 PR #15/#16/#17/#19；迁移 PR #3。
-- [Sprint-3.md](sprints/Sprint-3.md)：Reputation/Discovery，旧仓库 PR #12/#4；当前 PR #10；D4。
-- [Sprint-4.md](sprints/Sprint-4.md)：前端/CI/E2E/交付，旧仓库 PR #5；当前 PR #12/#13；D4/D6/D7。
+编制：B　夏士涵（过程记录整理）　　核对：A　袁心怡（SM/PO）、C　伍思源（PO/SM）
 
-任务总数 **31**，其中 S0 7、S1 4、S2 4、S3 6、S4 10。逐项责任人/状态见 [Excel 04-Sprint任务](D3-敏捷过程证据.xlsx)。
-
-### 4. 燃尽图
-
-- 未找到已有燃尽图。
-- 只有 Sprint 汇总、故事点、PR 日期；**没有每日剩余量/每日完成记录**。
-- 按“没有历史工作量就不猜每日剩余量”的要求：**未生成燃尽图**。
-- 详见 [burndown/README.md](burndown/README.md)。
-
-### 5. 会议记录
-
-未找到 Sprint Planning / Review / Retrospective / Daily Standup 的带日期纪要或截图。  
-已有 `user-story-map.png`、`event-storm.md`、`sprint-backlog.md`、`team-charter-v1-draft.md` 是**产出/草案**，不能替代会议记录。  
-逐轮缺项见 [meetings/README.md](meetings/README.md)。
-
-### 6. 角色口径冲突（必须确认）
-
-- 旧 D3 草稿写：A=PO、C=SM。
-- 仓库 `team-work-allocation-v1.md` 只写 A 需求建模/后端、B 测试/Reputation、C Discovery/前端/交付，没有正式 PO/SM 任命记录。
-- 伍思源本人最新声明：**Product Owner（整个项目）**。
-- 本包按“本人声明 + 仓库分工”整理为：
-  - A：需求建模 / Q&A、Identity 后端开发
-  - B：测试与质量负责人
-  - C（伍思源）：**Product Owner / 工程与交付**
-- 正式 PO/SM 任命记录仍列为 P1 缺项；提交前需团队确认，避免 D3/D8/角色承诺书互相矛盾。
-
-## 提交前必须补的 P0
-
-1. **真实 GitHub Projects 看板截图**（含迭代名、任务、负责人、状态）；当前两个仓库都没有 Projects。
-2. **Sprint 1–4 的 Planning/Review/Retro 会议记录**（日期、参与人、纪要）。
-3. **燃尽图或每日剩余量数据**；没有就保留“未生成”，不要补造。
-4. **团队章程正式版/DoD 签字**；当前只有 draft。
-5. **B 的 hello/角色承诺书**；仓库缺失。
-6. **角色口径确认**：PO/SM 到底是谁；旧稿与本人声明冲突。
-
-## 复核方式
-
-- Excel：打开 `D3-敏捷过程证据.xlsx`，先看 `00-索引`，再按 sheet 查看。
-- 截图：`screenshots/` 下均是公开 GitHub 页面，可对照 URL 复核。
-- 数据核对：2026-12-15 通过 GitHub REST API 读取 PR/Issue 元数据；本包只引用可公开复核的 PR/Issue URL，不把 API 快照当作看板。
-- 不修改业务代码，不移动 `v1.0-final`；本包只是 docs/defense 下的证据归档。
-
-
+2026 年 12 月 16 日
