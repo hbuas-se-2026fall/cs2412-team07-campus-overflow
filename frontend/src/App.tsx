@@ -10,6 +10,8 @@ import { LeaderboardPage } from './pages/LeaderboardPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { EditQuestionPage } from './pages/EditQuestionPage';
 import { AdminPage } from './pages/AdminPage';
+import { CoursesPage } from './pages/CoursesPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 function Header() {
   const { me, logout } = useAuth();
@@ -44,7 +46,9 @@ function Header() {
       <Link className="brand" to="/">CampusOverflow</Link>
       <nav>
         <Link to="/">问题</Link>
+        <Link to="/courses">课程</Link>
         <Link to="/leaderboard">排行榜</Link>
+        {me && <Link to="/profile">我的资料</Link>}
         {me?.role === 'ADMIN' && <Link to="/admin">管理台</Link>}
         {me && (
           <Link to="/notifications" title={unreadError ? '未读数量更新失败，稍后将自动重试' : undefined}>
@@ -81,6 +85,8 @@ export function App() {
         <main>
           <Routes>
             <Route path="/" element={<QuestionListPage />} />
+            <Route path="/courses" element={<CoursesPage />} />
+            <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
             <Route path="/questions/:id" element={<QuestionDetailPage />} />
             <Route path="/questions/:id/edit" element={<RequireAuth><EditQuestionPage /></RequireAuth>} />
             <Route path="/ask" element={<RequireAuth><AskPage /></RequireAuth>} />
