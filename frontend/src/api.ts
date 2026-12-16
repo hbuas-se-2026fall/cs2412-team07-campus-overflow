@@ -1,6 +1,6 @@
 import type {
-  AdminUser, LeaderboardEntry, Me, Notification, Page, QuestionDetail, QuestionSummary, ReputationProfile, Role,
-  SearchResult,
+  AdminUser, Course, LeaderboardEntry, Me, Notification, Page, QuestionDetail, QuestionSummary, ReputationProfile,
+  Role, SearchResult,
 } from './types';
 
 /** 后端以 RFC 9457 Problem Details 返回错误，这里统一转成带业务码的异常。 */
@@ -69,6 +69,7 @@ export const api = {
   login: (username: string, password: string) => request<Me>('POST', '/v1/auth/login', { username, password }),
   logout: () => request<void>('POST', '/v1/auth/logout'),
   me: () => get<Me>('/v1/auth/me'),
+  courses: () => get<Course[]>('/v1/courses'),
 
   questions: (page = 1, courseId?: number) =>
     get<Page<QuestionSummary>>(`/v1/questions?page=${page}${courseId ? `&courseId=${courseId}` : ''}`),

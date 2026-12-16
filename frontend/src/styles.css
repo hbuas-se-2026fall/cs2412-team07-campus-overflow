@@ -90,6 +90,37 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .admin-page .table-scroll { overflow-x: auto; margin: 16px 0 28px; }
 .staff-form { margin: 0; padding-top: 8px; border-top: 1px solid var(--line); }
 
+.section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.section-head h1 { margin-bottom: 6px; }
+.section-head p { margin: 0; }
+.courses-page .table-scroll { margin-top: 12px; }
+
+.profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.profile-head h1 { margin: 0 0 4px; }
+.profile-head p { margin: 0; display: flex; align-items: center; gap: 6px; }
+.profile-head button { margin-left: auto; }
+.avatar {
+  width: 48px; height: 48px; border-radius: 50%; flex: 0 0 48px;
+  display: grid; place-items: center; background: #e8f0fe; color: var(--brand);
+  font-size: 22px; font-weight: 700;
+}
+.profile-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px; background: var(--line); border: 1px solid var(--line);
+  border-radius: 8px; overflow: hidden; margin: 0 0 24px;
+}
+.profile-grid > div { background: #fff; padding: 12px 14px; }
+.profile-grid dt { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.profile-grid dd { margin: 0; overflow-wrap: anywhere; }
+.profile-note { margin-bottom: 0; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .profile-head { align-items: flex-start; flex-wrap: wrap; }
+  .profile-head button { margin-left: 0; }
+  .profile-grid { grid-template-columns: 1fr; }
+  .section-head { flex-direction: column; gap: 8px; }
+}
+
 .markdown-preview { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 12px 16px; }
 .markdown-preview h3 { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
 .markdown-body { overflow-wrap: anywhere; }
