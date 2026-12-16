@@ -11,8 +11,8 @@
 | 仓库地址 | https://github.com/hbuas-se-2026fall/cs2412-team07-campus-overflow |
 | 最终版本 | main HEAD `6192e0b`（PR #13 合并）；v1.0-final 标签已创建，指向 6192e0b；验收基线 `24bafe1`（PR #12 合并）。 |
 | main 分支保护规则 | 课程要求 main 为受保护分支：禁止直接推送、合并须经至少 1 名非作者成员批准、合并前持续集成须通过。当前仓库 ruleset 尚未检出保护规则，设置页截图待仓库管理员配置后补（Settings → Branches）。 |
-| 总提交数（不含合并提交） | 113（含合并提交共 140）。按 `git shortlog -sne --no-merges main` 统计。 |
-| 合并的 PR 数 / 关闭的 Issue 数 | 6 / 0。PR 共 13 个：已合并 6（#3、#7、#9、#10、#12、#13）、开放 4（#2、#4、#6、#11）、已关闭 3（#1、#5、#8）。团队未启用 Issue 跟踪，用户故事通过 PR 标题、分支名与产品 Backlog 互相追溯。 |
+| 总提交数（不含合并提交） | 121（含合并提交共 150）。按 `git shortlog -sn --no-merges main` 统计；GitHub Insights 按账号归并同一账号的多个 Git 署名，与命令行按署名拆分口径略有差异。 |
+| 合并的 PR 数 / 关闭的 Issue 数 | 8 / 0。PR 共 15 个：已合并 8（#3、#7、#9、#10、#12、#13、#14、#15），未合并关闭 7（#1、#2、#4、#5、#6、#8、#11），开放 0。团队未启用 Issue 跟踪，用户故事通过 PR 标题、分支名与产品 Backlog 互相追溯。 |
 
 ## 二、分支策略
 
@@ -43,9 +43,9 @@
 
 | 成员 | 提交数（不含合并） | 合并的 PR 数 | 参与 Review 的 PR 数 | 有实质意见的 Review 数 | 关闭 Issue 数 | 主要负责模块 / 目录 |
 | --- | --- | --- | --- | --- | --- | --- |
-| A　袁心怡 `SophiaYuan11701` | 68 | #9 | #10、#12、#13（3） | 3 | 0 | co-identity、co-qa：身份与会话、选课审批、提问/回答/投票/评论 |
-| B　夏士涵 `ashy069` | 10 | #10 | #9（1） | 1 | 0 | co-reputation、测试与覆盖率门禁：声誉账户、悬赏、只追加流水、架构与覆盖率约束 |
-| C　伍思源 `juiceharu-lgtm` | 35 | #3、#7、#12、#13 | #9、#10（2） | 2 | 0 | co-discovery、前端、CI/CD 与交付归档：检索与通知、六个前端页面、流水线与材料归档 |
+| A　袁心怡 `SophiaYuan11701` | 71 | #9 | #10、#12、#13（3） | 3 | 0 | co-identity、co-qa：身份与会话、选课审批、提问/回答/投票/评论 |
+| B　夏士涵 `ashy069` | 13 | #10 | #9（1） | 1 | 0 | co-reputation、测试与覆盖率门禁：声誉账户、悬赏、只追加流水、架构与覆盖率约束 |
+| C　伍思源 `juiceharu-lgtm` | 37 | #3、#7、#12、#13 | #9、#10（2） | 2 | 0 | co-discovery、前端、CI/CD 与交付归档：检索与通知、六个前端页面、流水线与材料归档 |
 
 ## 五、统计命令
 
@@ -68,7 +68,7 @@ gh pr list --state merged --limit 500 --json number --jq '.[].number' \
 git log --no-merges --date=short --pretty=format:'%ad' main | sort | uniq -c
 ```
 
-本次（main @ 6192e0b，2026-12-15）实测：不含合并提交共 113，A 68、C 35、B 10；PR 13 个（merged 6、open 4、closed 3），Issue 0；CI 工作流 35 次，成功 9、失败 26。
+本次（main @ 0f38d8b，2026-12-16）实测：不含合并提交共 121，A 71、C 37、B 13；PR 15 个（merged 8、open 0、未合并关闭 7），Issue 0；最近 main 推送与 PR 合并运行均成功，早期文档分支误触发后端作业产生的失败已按路径过滤，明细见仓库 Actions 页与截图。
 
 ## 六、Code Review 示例
 
@@ -81,7 +81,7 @@ git log --no-merges --date=short --pretty=format:'%ad' main | sort | uniq -c
 
 ## 七、提交时间分布
 
-提交节奏与 Sprint 计划对应：S0/S1（10-22～11-03）集中在仓库迁移、身份与会话扩展；S3（12-08～12-10）集中在声誉与问答修复；S4（12-14～12-15）集中在部署修复、端到端证据与材料归档。按作者统计（不含合并提交）：A 68、C 35、B 10，提交分散在各自负责的迭代阶段，不存在期末单次集中提交。
+提交节奏与 Sprint 计划对应：S0/S1（10-22～11-03）集中在仓库迁移、身份与会话扩展；S3（12-08～12-10）集中在声誉与问答修复；S4（12-14～12-15）集中在部署修复、端到端证据与材料归档。按作者统计（不含合并提交）：A 71、C 37、B 13，提交分散在各自负责的迭代阶段，不存在期末单次集中提交。
 
 GitHub Insights 中 Contributors 与 Commit activity 的截图待补（仓库 Insights → Contributors / Commit activity），用于佐证上述提交分布。
 
